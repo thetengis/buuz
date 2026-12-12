@@ -1,7 +1,7 @@
 # Latin typing habits: first measurements
 
 Status: draft for review. Measured on synthetic pairs. Issue
-[#42](https://github.com/TengisCh/buuz/issues/42).
+[#42](https://github.com/thetengis/buuz/issues/42).
 
 ## Summary
 

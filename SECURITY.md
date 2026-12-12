@@ -25,7 +25,7 @@ Anything that breaks one of these promises is a security bug.
 ## Reporting a vulnerability
 
 Please do **not** open a public issue. Use GitHub's
-[private vulnerability reporting](https://github.com/TengisCh/buuz/security/advisories/new).
+[private vulnerability reporting](https://github.com/thetengis/buuz/security/advisories/new).
 We aim to acknowledge reports within 7 days and to ship a fix or mitigation
 within 30 days for confirmed issues.
 

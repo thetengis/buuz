@@ -1,4 +1,4 @@
-# Label set for TengisCh/buuz. Source of truth for names, colours and meaning.
+# Label set for thetengis/buuz. Source of truth for names, colours and meaning.
 # GitHub creates a label automatically the first time an issue uses it (grey,
 # no description); recolour from this file in Settings > Labels if needed.
 # No workflow syncs this file on purpose, to keep Actions usage at zero.

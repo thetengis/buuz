@@ -302,7 +302,7 @@ its own switch inside it. On the web converter the "Mode" switch under
 - **Rounding harmony in a word with a first о or ө** (`bolsan`, `ogsen`).
   The word list handles it at Space, not the harmony rule. See section 13.3.
 
-Background and sources: [issue #7](https://github.com/TengisCh/buuz/issues/7).
+Background and sources: [issue #7](https://github.com/thetengis/buuz/issues/7).
 
 ## 5. Capital letters
 
@@ -363,7 +363,7 @@ particle нь; `ни` is not in the word list (issue #45).
   line, `#` comments); the core does no I/O.
 
 Not done yet: a per-entry editor, suffix shortcuts, undo after punctuation.
-Background: [issue #5](https://github.com/TengisCh/buuz/issues/5).
+Background: [issue #5](https://github.com/thetengis/buuz/issues/5).
 
 ## 8. Keeping Latin and reopening a word
 
@@ -398,7 +398,7 @@ desktop keyboards: the website converts the whole text, not keystrokes.
 
 Links and emails turn Latin by themselves: see section 9. Not done yet:
 words with digits, a list of common English words, and per-app memory.
-Background: [issue #10](https://github.com/TengisCh/buuz/issues/10).
+Background: [issue #10](https://github.com/thetengis/buuz/issues/10).
 
 ## 9. Keeping links and emails in Latin
 
@@ -461,7 +461,7 @@ A run that turned Latin gives no evidence for the particle: `uu` after
 **Not done.** A caret move inside a word stops the detection for that run.
 Words that mix digits and letters (`mp3`, `4k`) are not handled: chat uses
 forms like `2r`, so this needs care (open on issue #10). A list of common
-English words needs [#11](https://github.com/TengisCh/buuz/issues/11).
+English words needs [#11](https://github.com/thetengis/buuz/issues/11).
 Per-app memory is shell work.
 
 For shell authors: send `Key::Symbol(ch)` for these characters. Apply a
@@ -1017,6 +1017,6 @@ round trips are exact.
 
 ## 16. Planned changes
 
-- [#8](https://github.com/TengisCh/buuz/issues/8) portable config and
+- [#8](https://github.com/thetengis/buuz/issues/8) portable config and
   smarter defaults
-- [#13](https://github.com/TengisCh/buuz/issues/13) the full smart typing plan
+- [#13](https://github.com/thetengis/buuz/issues/13) the full smart typing plan
