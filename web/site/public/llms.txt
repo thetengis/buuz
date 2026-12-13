@@ -8,7 +8,7 @@ Buuz 2.0 continues Buuz, the Windows input method created by Odbayar Nyamtseren 
 ## Use it
 
 - [Web converter](https://buuz.thetengis.com/): type Latin, copy Cyrillic. Mongolian by default, English via the EN button or ?lang=en.
-- [Source code and issues](https://github.com/TengisCh/buuz): Rust core, WebAssembly build, website.
+- [Source code and issues](https://github.com/thetengis/buuz): Rust core, WebAssembly build, website.
 
 ## Policies
 

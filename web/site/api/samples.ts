@@ -8,7 +8,7 @@
 // (GITHUB_FEEDBACK_TOKEN). It keeps no name, email or IP address: the IP is
 // held in memory for at most one hour for the rate limit, like feedback.
 
-const REPO = "TengisCh/buuz";
+const REPO = "thetengis/buuz";
 const LABELS = ["typing-samples"];
 
 /** Everyday chat sentences. Never change or reuse an id: old samples point to it. */

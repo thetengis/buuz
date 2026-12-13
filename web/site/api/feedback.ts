@@ -2,12 +2,12 @@
 // Copyright 2026 the Buuz contributors
 
 // Vercel Function: turns the site's feedback form into a GitHub issue in
-// TengisCh/buuz. The token comes from the GITHUB_FEEDBACK_TOKEN environment
+// thetengis/buuz. The token comes from the GITHUB_FEEDBACK_TOKEN environment
 // variable (fine-grained PAT, Issues: read & write on this one repo) and is
 // never logged or returned. Nothing from the converter box ever reaches this
 // function: only what the person types into the feedback form.
 
-const REPO = "TengisCh/buuz";
+const REPO = "thetengis/buuz";
 // Category -> GitHub labels. GitHub creates a missing label on first use.
 const LABELS: Record<string, string[]> = {
   thanks: ["feedback", "thanks"],

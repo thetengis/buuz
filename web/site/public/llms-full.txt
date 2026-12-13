@@ -1,7 +1,7 @@
 # Buuz 2.0 (Бууз 2.0): full description
 
 Site: https://buuz.thetengis.com/
-Source: https://github.com/TengisCh/buuz
+Source: https://github.com/thetengis/buuz
 Licence: MIT OR Apache-2.0 for new code; the ported typing core is Apache-2.0.
 Languages of the site: Mongolian (default) and English.
 
@@ -35,4 +35,4 @@ Is it free? Yes, and open source.
 Does it work offline? The page runs on your device and sends no typed text anywhere.
 Who made the original? Odbayar Nyamtseren created Buuz; Buuz 2.0 continues it with credit.
 When are the Windows and macOS keyboards coming? They are in development; see the GitHub repository for progress.
-How do I report a bug or suggest a feature? Use the feedback button on the site or open an issue at https://github.com/TengisCh/buuz/issues.
+How do I report a bug or suggest a feature? Use the feedback button on the site or open an issue at https://github.com/thetengis/buuz/issues.

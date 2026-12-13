@@ -21,7 +21,7 @@ jobs:
   automerge:
     name: automerge
     if: >-
-      github.repository == 'TengisCh/buuz' &&
+      github.repository == 'thetengis/buuz' &&
       github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 45

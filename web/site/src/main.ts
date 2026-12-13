@@ -1065,7 +1065,7 @@ fb.addEventListener("submit", async (e) => {
     if (res.ok) {
       fb.reset();
       fbSay(t("fbThanks"), true);
-      if (data.url && data.url.startsWith("https://github.com/TengisCh/buuz/issues/")) {
+      if (data.url && data.url.startsWith("https://github.com/thetengis/buuz/issues/")) {
         const a = document.createElement("a");
         a.href = data.url;
         a.target = "_blank";

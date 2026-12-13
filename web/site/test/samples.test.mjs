@@ -49,11 +49,11 @@ test("posts a labelled issue with a TSV block, then rate limits", async () => {
   let seen;
   globalThis.fetch = async (url, init) => (
     (seen = { url, init }),
-    new Response(JSON.stringify({ html_url: "https://github.com/TengisCh/buuz/issues/7" }), { status: 201 })
+    new Response(JSON.stringify({ html_url: "https://github.com/thetengis/buuz/issues/7" }), { status: 201 })
   );
   const h = { "x-forwarded-for": "8.8.8.8" };
   const r = await POST(req(good, h));
-  assert.deepEqual(await r.json(), { ok: true, url: "https://github.com/TengisCh/buuz/issues/7" });
+  assert.deepEqual(await r.json(), { ok: true, url: "https://github.com/thetengis/buuz/issues/7" });
   const payload = JSON.parse(seen.init.body);
   assert.deepEqual(payload.labels, ["typing-samples"]);
   assert.equal(payload.title, "[Typing samples] 2 sentences");

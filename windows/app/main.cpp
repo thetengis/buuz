@@ -402,7 +402,7 @@ void on_command(int id, int code) {
         g.state.step = 0;
         return build();
     }
-    if (id == kIdFeedback) ShellExecuteW(nullptr, L"open", L"https://github.com/TengisCh/buuz/issues", nullptr, nullptr, SW_SHOW);
+    if (id == kIdFeedback) ShellExecuteW(nullptr, L"open", L"https://github.com/thetengis/buuz/issues", nullptr, nullptr, SW_SHOW);
 }
 
 void draw_primary(const DRAWITEMSTRUCT* d) {

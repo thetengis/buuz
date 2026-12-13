@@ -334,7 +334,7 @@ fn a_domain_with_punctuation_counts_delete_and_undo() {
 
 #[test]
 fn a_slash_after_a_domain_keeps_the_path_latin() {
-    let url = "github.com/TengisCh/buuz";
+    let url = "github.com/thetengis/buuz";
     assert_eq!(convert_with(url, &smart()), url);
     let mut c = Composer::with_options(smart());
     type_str(&mut c, "github.com");

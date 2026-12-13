@@ -35,7 +35,7 @@ final class AppModel: ObservableObject {
     private var monitor: Any?
 
     static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "2.0.0"
-    static let repo = "https://github.com/TengisCh/buuz"
+    static let repo = "https://github.com/thetengis/buuz"
     static let keyboardSettings = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
 
     // Look
@@ -586,7 +586,7 @@ final class AppModel: ObservableObject {
     /// nothing about typing.
     func checkUpdates() {
         update = .checking
-        guard let url = URL(string: "https://api.github.com/repos/TengisCh/buuz/releases/latest") else { return }
+        guard let url = URL(string: "https://api.github.com/repos/thetengis/buuz/releases/latest") else { return }
         var req = URLRequest(url: url, timeoutInterval: 10)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in

@@ -9,10 +9,10 @@
 
 <p align="center">
   <a href="https://buuz.thetengis.com"><img src="https://img.shields.io/badge/try_it-buuz.thetengis.com-FFB648?style=flat&logo=googlechrome&logoColor=white" alt="Try it live"></a>
-  <a href="https://github.com/TengisCh/buuz/stargazers"><img src="https://img.shields.io/github/stars/TengisCh/buuz?style=flat&logo=github&color=FF6A3D" alt="GitHub stars"></a>
-  <a href="https://github.com/TengisCh/buuz/actions/workflows/core.yml"><img src="https://img.shields.io/github/actions/workflow/status/TengisCh/buuz/core.yml?branch=main&label=core%20tests" alt="Core tests"></a>
+  <a href="https://github.com/thetengis/buuz/stargazers"><img src="https://img.shields.io/github/stars/thetengis/buuz?style=flat&logo=github&color=FF6A3D" alt="GitHub stars"></a>
+  <a href="https://github.com/thetengis/buuz/actions/workflows/core.yml"><img src="https://img.shields.io/github/actions/workflow/status/thetengis/buuz/core.yml?branch=main&label=core%20tests" alt="Core tests"></a>
   <a href="#-license"><img src="https://img.shields.io/badge/license-MIT%20%7C%20Apache--2.0-2E6BFF" alt="License: MIT or Apache-2.0; word list data CC BY-SA 4.0"></a>
-  <a href="https://github.com/sponsors/TengisCh"><img src="https://img.shields.io/badge/sponsor-%E2%99%A5-FF8E8E?style=flat&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
+  <a href="https://github.com/sponsors/thetengis"><img src="https://img.shields.io/badge/sponsor-%E2%99%A5-FF8E8E?style=flat&logo=githubsponsors&logoColor=white" alt="Sponsor"></a>
 </p>
 
 <p align="center">
@@ -75,15 +75,15 @@ cd core && cargo test
 
 ## 💬 Feedback
 
-[![Open an issue](https://img.shields.io/badge/Open_an_issue-181717?logo=github&logoColor=white)](https://github.com/TengisCh/buuz/issues/new/choose)
+[![Open an issue](https://img.shields.io/badge/Open_an_issue-181717?logo=github&logoColor=white)](https://github.com/thetengis/buuz/issues/new/choose)
 
-Found a wrong conversion, a bug, or have a fun idea? **[Open an issue](https://github.com/TengisCh/buuz/issues/new/choose)**. For a typing bug, the exact Latin you typed, what you expected and what you got is perfect. Pull requests are welcome too; see [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+Found a wrong conversion, a bug, or have a fun idea? **[Open an issue](https://github.com/thetengis/buuz/issues/new/choose)**. For a typing bug, the exact Latin you typed, what you expected and what you got is perfect. Pull requests are welcome too; see [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## 💛 Support Buuz
 
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/TengisCh)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/thetengis)
 
-Buuz is free. Donations pay for things like the Apple developer account that lets the macOS keyboard install without warnings. If Buuz saves you time, **[sponsor it](https://github.com/sponsors/TengisCh)** 💛
+Buuz is free. Donations pay for things like the Apple developer account that lets the macOS keyboard install without warnings. If Buuz saves you time, **[sponsor it](https://github.com/sponsors/thetengis)** 💛
 
 ## 📜 License
 

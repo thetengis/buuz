@@ -156,7 +156,7 @@ need a Windows PC.
    or UTM (free; you need a Windows 11 ARM ISO).
 2. Make a Windows 11 ARM VM and sign in to Windows.
 3. Open the latest run of the `windows` workflow on GitHub, in the Actions
-   tab of `TengisCh/buuz`.
+   tab of `thetengis/buuz`.
 4. Download the artifact `buuz-windows-arm64`. Unzip it on the Mac.
 5. Copy the unzipped files into the VM (drag and drop, or a shared folder).
 6. In the VM, open `Terminal (Admin)` and go to the folder.

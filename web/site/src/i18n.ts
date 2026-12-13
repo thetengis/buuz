@@ -36,7 +36,7 @@ const mn = {
   completionHint:
     "Үгийн эхийг бичихэд (3-аас дээш үсэг) Buuz хамгийн магадлалтай үгийг ард нь сааралаар харуулна. Санал харагдаж байхад Tab дарвал үг бүтнээрээ орно. Esc дарвал тухайн үгийн санал арилж, дараагийн Tab ердийнхөөрөө (дараагийн талбар руу) шилжинэ. Санал байхгүй үед Tab ердийнхөөрөө ажиллана. Үгийн жагсаалт энэ сайтаас нэг удаа татагдаж, таны төхөөрөмж дээр ажиллана. Бичсэн зүйл тань хаашаа ч илгээгдэхгүй.",
   completionCredit:
-    'Үгийн жагсаалт: Монгол Википедиа (хувь нэмэр оруулагчид), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/TengisCh/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Дэлгэрэнгүй</a>.',
+    'Үгийн жагсаалт: Монгол Википедиа (хувь нэмэр оруулагчид), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/thetengis/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Дэлгэрэнгүй</a>.',
   completionHintLabel: "Tab — гүйцээх, Esc — хаах:",
   autocorrect: "Алдаа засах",
   autocorrectHint:
@@ -288,7 +288,7 @@ const en: Record<Key, string> = {
   completionHint:
     "When you type the start of a word (more than 2 letters), Buuz shows the most likely word in grey after it. While the hint shows, press Tab to take the whole word. Press Esc to hide the hint for that word, and the next Tab moves focus as usual. With no hint, Tab works as usual. The word list loads once from this site and works on your device. What you type is never sent anywhere.",
   completionCredit:
-    'Word list: Mongolian Wikipedia (its contributors), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/TengisCh/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Details</a>.',
+    'Word list: Mongolian Wikipedia (its contributors), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/thetengis/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Details</a>.',
   completionHintLabel: "Tab to finish, Esc to dismiss:",
   autocorrect: "Fix typos",
   autocorrectHint:
@@ -538,7 +538,7 @@ const ru: Record<Key, string> = {
   completionHint:
     "Когда вы вводите начало слова (больше 2 букв), Buuz показывает серым самое вероятное слово. Пока подсказка видна, Tab вставляет слово целиком. Esc скрывает подсказку для этого слова, и следующий Tab переводит фокус как обычно. Без подсказки Tab работает как обычно. Список слов загружается один раз с этого сайта и работает на вашем устройстве. То, что вы печатаете, никуда не отправляется.",
   completionCredit:
-    'Список слов: монгольская Википедия (её участники), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/TengisCh/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Подробнее</a>.',
+    'Список слов: монгольская Википедия (её участники), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. <a href="https://github.com/thetengis/buuz/blob/main/data/wordlist/README.md" target="_blank" rel="noopener">Подробнее</a>.',
   completionHintLabel: "Tab: дополнить, Esc: скрыть:",
   autocorrect: "Исправлять опечатки",
   autocorrectHint:

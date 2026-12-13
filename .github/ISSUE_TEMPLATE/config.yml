@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Security issue
-    url: https://github.com/TengisCh/buuz/security/advisories/new
+    url: https://github.com/thetengis/buuz/security/advisories/new
     about: Report vulnerabilities privately, not in a public issue.
