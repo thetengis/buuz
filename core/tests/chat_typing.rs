@@ -150,3 +150,10 @@ fn everyday_past_forms_and_requests() {
     eq("hiigerei ", "хийгээрэй ");
     eq("helerei ", "хэлээрэй ");
 }
+
+#[test]
+fn a_missing_long_vowel_in_the_middle_and_at_the_end() {
+    eq("hulele ", "хүлээлээ ");
+    eq("bugdere ", "бүгдээрээ ");
+    eq("gantsara ", "ганцаараа ");
+}
