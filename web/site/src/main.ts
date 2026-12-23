@@ -19,6 +19,7 @@ import { readPaste } from "./paste";
 import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, removeUserWord } from "./userdict";
 import { PieceCache } from "./pieces";
 import { committedWord } from "./echo";
+import { canShareText, shareText } from "./share";
 import { loadDraft, saveDraft, sessionStore } from "./draft";
 
 setupLang();
@@ -951,6 +952,14 @@ latin.addEventListener("input", () => {
 });
 mascot.addEventListener("animationend", () => mascot.classList.remove("puff", "hop"));
 copyX.addEventListener("click", () => void copy());
+
+// Phones: the share sheet sends the text to a chat app in two taps (src/share.ts, #167).
+const shareX = document.getElementById("share-x") as HTMLButtonElement;
+shareX.hidden = !canShareText(navigator, matchMedia("(pointer: coarse)").matches);
+shareX.addEventListener("click", async () => {
+  if (!cyr.value) return;
+  if ((await shareText(navigator, cyr.value)) === "failed") void copy();
+});
 clearX.addEventListener("click", () => {
   latin.value = "";
   keepDraft();
