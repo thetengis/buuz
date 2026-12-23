@@ -349,6 +349,11 @@ a.button.mail { width: 100%; justify-content: center; }
 /* Round icon buttons sit in the bottom-right corner of each box. Desktop adds the name. */
 .in-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; position: absolute; bottom: 0.9rem; right: 0.9rem; height: 48px; min-height: 48px; padding: 0 1.15rem; border-radius: 999px; }
 .in-btn[hidden] { display: none; }
+/* Share and Copy sit together at the bottom right of the output box. */
+.out-btns { position: absolute; bottom: 0.9rem; right: 0.9rem; z-index: 2; display: flex; gap: 0.5rem; }
+.out-btns .in-btn { position: static; }
+.share-x { width: 48px; padding: 0; background: var(--card); color: var(--fg); box-shadow: 0 3px 0 var(--press); }
+.share-x:active { box-shadow: 0 1px 0 var(--press); }
 .paste-x, .copy-x { z-index: 2; background: var(--accent); color: var(--accent-fg); box-shadow: 0 3px 0 var(--accent-press); }
 .paste-x:active, .copy-x:active { box-shadow: 0 1px 0 var(--accent-press); }
 .toast {
@@ -375,6 +380,8 @@ a.button.mail { width: 100%; justify-content: center; }
   .fit-css #cyr { max-height: var(--cap-cyr, 32vh); }
   .in-btn { bottom: 0.6rem; right: 0.6rem; width: 44px; height: 44px; min-height: 44px; padding: 0; }
   .in-btn .lbl { display: none; }
+  .out-btns { bottom: 0.6rem; right: 0.6rem; }
+  .share-x { width: 44px; }
   .clear-x { background: transparent; box-shadow: none; color: var(--muted); }
   .clear-x:active { transform: none; box-shadow: none; }
   /* While typing, the floating feedback button would sit on the keyboard edge. */
