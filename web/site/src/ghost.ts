@@ -32,3 +32,24 @@ export function shuffled(list: string[]): string[] {
   }
   return out;
 }
+
+// Tsagaan Sar (lunar new year) greetings. The date moves each year, so the
+// table lists each year's first day. Add the next year before it comes.
+const TSAGAAN_SAR: Record<number, string> = { 2027: "2027-02-07" };
+const TSAGAAN_SAR_PHRASES = ["amar baina uu", "saihan shinelj baina uu", "sar shinedee saihan shineleerei", "tsagaan sariin mend"];
+const DAY = 86_400_000;
+
+/** The holiday phrases for `now`: Tsagaan Sar greetings from 14 days before the day to 4 days after. */
+export function seasonalPhrases(now: Date): string[] {
+  const first = TSAGAAN_SAR[now.getFullYear()];
+  if (!first) return [];
+  const [y, m, d] = first.split("-").map(Number);
+  const days = (now.getTime() - new Date(y, m - 1, d).getTime()) / DAY;
+  return days >= -14 && days < 5 ? TSAGAAN_SAR_PHRASES : [];
+}
+
+/** The pool with the holiday phrases first, in random order, when there is a holiday. */
+export function withSeason(pool: string[], now: Date): string[] {
+  const extra = shuffled(seasonalPhrases(now));
+  return extra.length ? [...extra, ...pool] : pool;
+}
