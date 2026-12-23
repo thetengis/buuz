@@ -367,7 +367,10 @@
         </div>
 
         <div class="pane">
-          <label for="cyr" data-i18n="cyr">Кирилл</label>
+          <div class="pane-head">
+            <button id="swap" type="button" class="swap" aria-pressed="false" data-i18n-aria="swap" aria-label="Чиглэл солих" title="Чиглэл солих" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 8h14m-4-4 4 4-4 4M20 16H6m4-4-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <label for="cyr" data-i18n="cyr">Кирилл</label>
+          </div>
           <div class="out-wrap">
             <textarea id="cyr" lang="mn" rows="7" readonly></textarea>
             <p id="echo" class="vh" lang="mn" aria-live="polite"></p>
@@ -375,6 +378,10 @@
             <div class="out-btns"><button id="share-x" type="button" class="in-btn share-x" data-i18n-aria="share" aria-label="Хуваалцах" title="Хуваалцах" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6.5A2.5 2.5 0 0 0 4 13.5v5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-5a2.5 2.5 0 0 0-2.5-2.5H16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button id="copy-x" type="button" class="in-btn copy-x" data-i18n-aria="copy" aria-label="Хуулах" title="Хуулах"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 5.5A2.5 2.5 0 0 0 13.5 3h-7A2.5 2.5 0 0 0 4 5.5v7A2.5 2.5 0 0 0 6.5 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lbl" data-i18n="copy">Хуулах</span></button></div>
           </div>
           <p id="rule-strip" class="rule-strip"></p>
+          <div id="latin-style" class="l-style" role="radiogroup" data-i18n-aria="latinStyle" aria-label="Латин бичлэг" hidden>
+            <label><input type="radio" name="latin-style" value="casual" checked /><span><span aria-hidden="true">💬 </span><span data-i18n="styleCasual">Чат</span></span></label>
+            <label><input type="radio" name="latin-style" value="mns" /><span><span aria-hidden="true">🛂 </span><span data-i18n="styleMns">Паспорт (MNS 5217)</span></span></label>
+          </div>
         </div>
       </section>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>

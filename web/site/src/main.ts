@@ -3,7 +3,7 @@
 
 import "@fontsource-variable/nunito/wght.css";
 import "./style.css";
-import init, { config_keys, config_remove_key, config_set_classic, config_set_option, convert_scheme, convert_with_config, key_table, scheme_for_language, scheme_ids, scheme_is_draft, word_list_loaded } from "./wasm/buuz.js";
+import init, { config_keys, config_remove_key, config_set_classic, config_set_option, convert_scheme, convert_with_config, key_table, scheme_for_language, scheme_ids, scheme_is_draft, to_latin, word_list_loaded } from "./wasm/buuz.js";
 import { TYPING_LANGS, formatOf, formatsOf, groupKeys, sampleKeys, type KeyOf } from "./mapping";
 import wasmUrl from "./wasm/buuz_bg.wasm?url";
 import { lang, setupLang, t, fmt, issueText, type Key } from "./i18n";
@@ -51,6 +51,8 @@ syncTheme();
 
 const latin = document.getElementById("latin") as HTMLTextAreaElement;
 const cyr = document.getElementById("cyr") as HTMLTextAreaElement;
+const swapBtn = document.getElementById("swap") as HTMLButtonElement;
+const styleBox = document.getElementById("latin-style") as HTMLElement;
 const status = document.getElementById("status") as HTMLElement;
 const mascot = document.getElementById("mascot") as HTMLElement;
 
@@ -113,6 +115,10 @@ let config = ""; // loaded once the wasm module is ready (see init below)
 const schemeSelect = document.getElementById("scheme") as HTMLSelectElement;
 let scheme = MONGOLIAN;
 const typesMongolian = (): boolean => scheme === MONGOLIAN;
+// Direction (#176): Latin to Cyrillic, or Mongolian Cyrillic to Latin with the
+// swap button. Kept in the URL (?to=latin), not in storage.
+let toLatin = new URLSearchParams(location.search).get("to") === "latin";
+let latinStyle = "casual";
 
 /** Show the scheme in the dialog and tell the style sheet which settings apply. */
 function applyScheme(): void {
@@ -120,7 +126,9 @@ function applyScheme(): void {
   document.body.dataset.scheme = scheme;
   // Screen readers pick the voice from lang: the output is in the typing language.
   const outLang = scheme.split("-")[0];
-  cyr.lang = outLang;
+  if (!typesMongolian() && toLatin) setDirection(false);
+  swapBtn.hidden = !typesMongolian();
+  cyr.lang = toLatin ? "mn-Latn" : outLang;
   echo.lang = outLang;
   (document.getElementById("scheme-draft") as HTMLElement).hidden = typesMongolian() || !scheme_is_draft(scheme);
   // The Words tab is for Mongolian only; leave it when another scheme is picked.
@@ -383,7 +391,7 @@ let dismissed: string | null = null; // "start:latin word" that Esc hid
 
 /** Load the word list (a separate asset) the first time it is needed. */
 function loadWords(): void {
-  if (!ready || !typesMongolian()) return;
+  if (!ready || !typesMongolian() || toLatin) return;
   const s = switchesOf(config);
   if (!s.completion && !s.autocorrect && !s.wordChoice && !s.suffixChoice && !s.roundingHarmony) return;
   // Once loaded, this runs on every key: the input handler converts, so do nothing here (#156).
@@ -400,7 +408,7 @@ function wordKey(c: Completion): string {
   return `${end - c.replaces}:${latin.value.slice(end - c.replaces, end)}`;
 }
 function currentCompletion(): Completion | null {
-  if (!ready || !typesMongolian() || latin.selectionStart !== latin.selectionEnd) return null;
+  if (!ready || !typesMongolian() || toLatin || latin.selectionStart !== latin.selectionEnd) return null;
   const c = completionAt(latin.value, latin.selectionStart, config);
   return c && wordKey(c) !== dismissed ? c : null;
 }
@@ -452,6 +460,8 @@ const convertSchemePiece = (piece: string): string => convert_scheme(scheme, pie
 
 /** Convert `text` as the box does, through the kept pieces. Needs `ready`. */
 function convertText(text: string): string {
+  // Cyrillic to Latin is one table lookup per letter: no pieces needed (#176).
+  if (toLatin) return to_latin(text.normalize("NFC"), latinStyle);
   const mongolian = typesMongolian();
   const context = `${scheme}\u0000${mongolian ? config : ""}\u0000${word_list_loaded()}\u0000${userText}`;
   return pieces.convert(text.normalize("NFC"), context, mongolian ? convertPiece : convertSchemePiece);
@@ -470,7 +480,7 @@ function render(): void {
 const echo = document.getElementById("echo") as HTMLElement;
 let echoFrame = 0;
 latin.addEventListener("input", (e) => {
-  if (!ready || !(e as InputEvent).inputType?.startsWith("insert") || latin.selectionStart !== latin.selectionEnd) return;
+  if (!ready || toLatin || !(e as InputEvent).inputType?.startsWith("insert") || latin.selectionStart !== latin.selectionEnd) return;
   const word = committedWord(latin.value, latin.selectionStart, convertText);
   if (!word) return;
   cancelAnimationFrame(echoFrame);
@@ -969,6 +979,45 @@ clearX.addEventListener("click", () => {
   latin.focus();
 });
 
+// Swap (#176): the result moves into the input box and the direction flips.
+function setDirection(on: boolean): void {
+  toLatin = on;
+  document.body.classList.toggle("to-latin", on);
+  swapBtn.setAttribute("aria-pressed", String(on));
+  styleBox.hidden = !on;
+  const inLabel = document.querySelector('label[for="latin"]') as HTMLElement;
+  const outLabel = document.querySelector('label[for="cyr"]') as HTMLElement;
+  inLabel.dataset.i18n = on ? "cyr" : "latin";
+  outLabel.dataset.i18n = on ? "latin" : "cyr";
+  inLabel.textContent = t(on ? "cyr" : "latin");
+  outLabel.textContent = t(on ? "latin" : "cyr");
+  latin.lang = on ? "mn" : "";
+  cyr.lang = on ? "mn-Latn" : scheme.split("-")[0];
+  const url = new URL(location.href);
+  if (on) url.searchParams.set("to", "latin");
+  else url.searchParams.delete("to");
+  history.replaceState(history.state, "", url);
+}
+swapBtn.addEventListener("click", () => {
+  const out = cyr.value;
+  setDirection(!toLatin);
+  if (out) {
+    latin.value = out;
+    keepDraft();
+  }
+  render();
+  fit();
+  syncCaret();
+  if (latin.value === "") showGhost("", false);
+  latin.focus();
+  latin.setSelectionRange(latin.value.length, latin.value.length);
+});
+styleBox.addEventListener("change", (e) => {
+  latinStyle = (e.target as HTMLInputElement).value;
+  render();
+});
+if (toLatin) setDirection(true);
+
 // The text survives a reload and a phone that discards the tab (src/draft.ts,
 // #158). Saved after a short pause and when the page is hidden; restored into
 // an empty box. The init below converts it once the wasm module is ready.
@@ -1046,6 +1095,13 @@ function showGhost(text: string, caret: boolean): void {
     return syncCaret();
   }
   syncCaret();
+  if (toLatin) {
+    // The example is shown as Cyrillic in, Latin out.
+    const cyrillic = ready ? convert_with_config(text, ghostConfig) : "";
+    latin.placeholder = cyrillic + (caret && cyrillic ? "|" : "");
+    cyr.placeholder = ready ? to_latin(cyrillic, latinStyle) : "";
+    return;
+  }
   latin.placeholder = text + (caret ? "|" : "");
   cyr.placeholder = !ready ? "" : typesMongolian() ? convert_with_config(text, ghostConfig) : convert_scheme(scheme, text);
 }

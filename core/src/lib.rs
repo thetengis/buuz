@@ -29,6 +29,7 @@ mod chat_words;
 mod composer;
 mod config;
 mod keys;
+mod romanize;
 mod rounding;
 mod rules;
 mod scheme;
@@ -46,6 +47,7 @@ pub use config::{
     MAX_SECTION_ENTRIES, MAX_VALUE_CHARS,
 };
 pub use keys::{KeyError, KeyMap};
+pub use romanize::{romanize, LatinStyle};
 pub use rules::{export_rules, typing_key_table};
 pub use scheme::{KeyRow, KeyWhen, Scheme, UnknownScheme};
 pub use userdict::{
