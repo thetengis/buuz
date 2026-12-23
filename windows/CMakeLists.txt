@@ -89,11 +89,15 @@ if(WIN32)
   endif()
 
   # Settings and onboarding app: plain Win32, runs apart from the DLL.
+  if(MSVC)
+    enable_language(RC)
+  endif()
   add_executable(buuz_settings WIN32 app/main.cpp src/guids.cpp
-    $<$<CXX_COMPILER_ID:MSVC>:app/buuz_settings.manifest>)
+    $<$<CXX_COMPILER_ID:MSVC>:app/buuz_settings.manifest>
+    $<$<CXX_COMPILER_ID:MSVC>:app/buuz_settings.rc>)
   target_compile_definitions(buuz_settings PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN)
   target_include_directories(buuz_settings PRIVATE src)
-  target_link_libraries(buuz_settings PRIVATE buuz_app_logic ole32 oleaut32 uuid user32 gdi32 shell32 comctl32)
+  target_link_libraries(buuz_settings PRIVATE buuz_app_logic ole32 oleaut32 uuid user32 gdi32 shell32 comctl32 windowscodecs)
   if(MSVC)
     set_property(TARGET buuz_settings PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded")
     target_link_options(buuz_settings PRIVATE /DEBUG /OPT:REF /OPT:ICF)
