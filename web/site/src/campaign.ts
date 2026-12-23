@@ -4,7 +4,10 @@
 // Links from Facebook, Messenger and ads carry `utm_*` and click ids such as
 // `fbclid`. Analytics reads them once on load. After that, take them out of the
 // address bar, so a copied or shared link is the clean page URL. App
-// parameters such as `?to=latin` stay.
+// parameters such as `?to=latin` stay. A short link such as `/fb` becomes its
+// page path (see shortlinks.ts).
+
+import { pageOf } from "./shortlinks.ts";
 
 const CLICK_IDS = new Set(["fbclid", "gclid", "gbraid", "wbraid", "msclkid", "igshid", "ttclid", "twclid", "yclid", "mc_cid", "mc_eid"]);
 
@@ -12,7 +15,7 @@ function isCampaign(name: string): boolean {
   return name.startsWith("utm_") || CLICK_IDS.has(name);
 }
 
-/** The URL without campaign parameters, or null when there is nothing to remove. */
+/** The URL without campaign parameters and short link, or null when there is nothing to change. */
 export function cleanCampaignUrl(href: string): string | null {
   let url: URL;
   try {
@@ -21,8 +24,10 @@ export function cleanCampaignUrl(href: string): string | null {
     return null;
   }
   const names = [...url.searchParams.keys()].filter(isCampaign);
-  if (names.length === 0) return null;
+  const page = pageOf(url.pathname);
+  if (names.length === 0 && page === url.pathname) return null;
   for (const n of names) url.searchParams.delete(n);
+  url.pathname = page;
   return url.href;
 }
 
