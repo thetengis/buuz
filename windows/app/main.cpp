@@ -10,6 +10,7 @@
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "app_state.h"
@@ -195,9 +196,16 @@ HBITMAP load_buddy(int size) {
 }
 
 // A picture of the Buuz Buddy at (x, y), `size` pixels square. Falls back to
-// the dumpling emoji if the picture cannot load.
+// the dumpling emoji if the picture cannot load. Each size loads once.
 void buddy(int x, int y, int size) {
-    static HBITMAP bmp = load_buddy(size);
+    static std::vector<std::pair<int, HBITMAP>> cache;
+    HBITMAP bmp = nullptr;
+    for (const auto& c : cache)
+        if (c.first == size) bmp = c.second;
+    if (!bmp) {
+        bmp = load_buddy(size);
+        if (bmp) cache.emplace_back(size, bmp);
+    }
     if (!bmp) {
         label(L"🥟", x, y, size, size, g.font_title);
         return;
@@ -282,6 +290,7 @@ void page_welcome() {
 }
 
 void page_privacy() {
+    buddy(40, 14, 48);
     label(T("privacy_title"), 40, 70, 680, 50, g.font_big);
     const char* ids[4] = {"privacy_offline", "privacy_nokeys", "privacy_noaccount", "privacy_password"};
     const wchar_t* icons[4] = {L"📴", L"🙈", L"👤", L"🔐"};
@@ -290,6 +299,7 @@ void page_privacy() {
 }
 
 void page_add() {
+    buddy(40, 14, 48);
     label(T("add_title"), 40, 70, 680, 50, g.font_big);
     label(T("add_line"), 40, 130, 680, 30);
     g.add_status = label(L"", 40, 190, 400, 40, g.font_big);
@@ -302,6 +312,7 @@ void page_add() {
 }
 
 void page_shortcut() {
+    buddy(40, 14, 48);
     label(T("shortcut_title"), 40, 70, 680, 50, g.font_big);
     label(L"⭐  ⊞  " + T("shortcut_win_space"), 60, 150, 640, 36, g.font_big);
     label(L"⌨️  " + T("shortcut_alt_shift"), 60, 200, 640, 36, g.font_big);
@@ -313,6 +324,7 @@ void page_shortcut() {
 }
 
 void page_try() {
+    buddy(40, 14, 48);
     label(T("try_title"), 40, 70, 680, 50, g.font_big);
     label(T("try_hint"), 40, 125, 680, 30);
     const char* ids[3] = {"try_task1", "try_task2", "try_task3"};
@@ -330,6 +342,7 @@ void page_try() {
 }
 
 void page_tip() {
+    buddy(40, 14, 48);
     label(T("tip_title"), 40, 70, 680, 50, g.font_big);
     label(L"🪄  " + T("tip_harmony_title"), 40, 150, 680, 36, g.font_big);
     label(T("tip_harmony_line"), 80, 190, 640, 30);
@@ -339,7 +352,7 @@ void page_tip() {
 }
 
 void page_done() {
-    label(L"🎉", 40, 50, 100, 90, g.font_title);
+    buddy(40, 30, 100);
     label(T("done_title"), 40, 150, 680, 50, g.font_big);
     label(T("done_where"), 40, 220, 680, 30);
     label(T("done_recap"), 40, 260, 680, 30);
