@@ -20,6 +20,7 @@ import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, re
 import { PieceCache } from "./pieces";
 import { committedWord } from "./echo";
 import { canShareText, shareText } from "./share";
+import { copyText } from "./copy";
 import { loadDraft, saveDraft, sessionStore } from "./draft";
 
 setupLang();
@@ -940,15 +941,26 @@ function say(msg: string): void {
   }, 1800);
 }
 
+/** Select all of the output. iOS needs setSelectionRange as well as select(). */
+function selectOutput(): void {
+  cyr.select();
+  cyr.setSelectionRange(0, cyr.value.length);
+}
+
 async function copy(): Promise<void> {
   const text = cyr.value;
   if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    cyr.select(); // older browsers / non-secure contexts
-    document.execCommand("copy");
-    cyr.setSelectionRange(0, 0);
+  const ok = await copyText(text, navigator.clipboard, () => {
+    selectOutput();
+    const done = document.execCommand("copy");
+    if (done) cyr.setSelectionRange(0, 0);
+    return done;
+  });
+  if (!ok) {
+    // Leave the text selected, so a long press on it copies it.
+    selectOutput();
+    say(t("copyHold"));
+    return;
   }
   say(t("copied"));
   animate("hop");
