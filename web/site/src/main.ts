@@ -18,6 +18,7 @@ import { CalibrationFlow, saveError, type Outcome } from "./calibration";
 import { readPaste } from "./paste";
 import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, removeUserWord } from "./userdict";
 import { PieceCache } from "./pieces";
+import { committedWord } from "./echo";
 
 setupLang();
 
@@ -115,6 +116,10 @@ const typesMongolian = (): boolean => scheme === MONGOLIAN;
 function applyScheme(): void {
   schemeSelect.value = scheme;
   document.body.dataset.scheme = scheme;
+  // Screen readers pick the voice from lang: the output is in the typing language.
+  const outLang = scheme.split("-")[0];
+  cyr.lang = outLang;
+  echo.lang = outLang;
   (document.getElementById("scheme-draft") as HTMLElement).hidden = typesMongolian() || !scheme_is_draft(scheme);
   // The Words tab is for Mongolian only; leave it when another scheme is picked.
   if (!typesMongolian() && document.getElementById("tab-words")?.getAttribute("aria-selected") === "true") selectSetTab("tab-typing");
@@ -443,16 +448,33 @@ const pieces = new PieceCache();
 const convertPiece = (piece: string): string => convert_with_config(piece, config);
 const convertSchemePiece = (piece: string): string => convert_scheme(scheme, piece);
 
+/** Convert `text` as the box does, through the kept pieces. Needs `ready`. */
+function convertText(text: string): string {
+  const mongolian = typesMongolian();
+  const context = `${scheme}\u0000${mongolian ? config : ""}\u0000${word_list_loaded()}\u0000${userText}`;
+  return pieces.convert(text.normalize("NFC"), context, mongolian ? convertPiece : convertSchemePiece);
+}
+
 function render(): void {
   // Synchronous on every input event: no debounce, no frame delay. Only the
   // changed piece runs through the core, so long text stays fast (#156).
-  const text = latin.value.normalize("NFC");
   if (!ready) return void (cyr.value = "");
-  const mongolian = typesMongolian();
-  const context = `${scheme}\u0000${mongolian ? config : ""}\u0000${word_list_loaded()}\u0000${userText}`;
-  const out = pieces.convert(text, context, mongolian ? convertPiece : convertSchemePiece);
+  const out = convertText(latin.value);
   if (cyr.value !== out) cyr.value = out;
 }
+
+// Screen readers: say each finished word in Cyrillic (src/echo.ts, #162).
+// The region is emptied first, so the same word twice is said twice.
+const echo = document.getElementById("echo") as HTMLElement;
+let echoFrame = 0;
+latin.addEventListener("input", (e) => {
+  if (!ready || !(e as InputEvent).inputType?.startsWith("insert") || latin.selectionStart !== latin.selectionEnd) return;
+  const word = committedWord(latin.value, latin.selectionStart, convertText);
+  if (!word) return;
+  cancelAnimationFrame(echoFrame);
+  echo.textContent = "";
+  echoFrame = requestAnimationFrame(() => (echo.textContent = word));
+});
 
 // Settings file: export the config as text or a .buuz file, import it by
 // paste or by opening a file. A bad import shows an error and changes nothing.
