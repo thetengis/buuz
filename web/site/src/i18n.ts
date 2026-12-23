@@ -12,9 +12,9 @@ import { MORE, more, type MoreLang } from "./i18n-more.ts";
 export type Lang = "mn" | "en" | "ru" | MoreLang;
 
 const mn = {
-  title: "Buuz: Латин үсгээр монголоор бич",
+  title: "Buuz: Kirilleer bichih, латинаар монголоор бич",
   description:
-    "Латинаар бичихэд шууд кирилл болно. Үнэгүй, бичсэн зүйл тань хаашаа ч илгээгдэхгүй.",
+    "Kirill useg bichih: latinaar bichihed shuud кирилл болно. Үнэгүй, бичсэн зүйл тань хаашаа ч илгээгдэхгүй.",
   tag: "Латинаар бич, кирилл болоод гарчихна.",
   latin: "Латин",
   cyr: "Кирилл",
