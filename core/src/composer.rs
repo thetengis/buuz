@@ -466,7 +466,10 @@ fn is_cyrillic_consonant(c: char) -> bool {
 
 /// Should this `ii` become ы? See docs/typing-rules.md, section 4.
 fn ii_is_y(out: &[char], word: u8) -> bool {
-    if word != X_M || !out.iter().any(|&c| is_vowel(c)) {
+    // A stem whose only vowel is и is front (шинийн, хилийн), so it needs a
+    // back vowel as well.
+    let back = |c: char| matches!(to_lower(c), 'а' | 'о' | 'у' | 'я' | 'ё' | 'ю' | 'ы');
+    if word != X_M || !out.iter().any(|&c| back(c)) {
         return false;
     }
     let prev = match out.last() {

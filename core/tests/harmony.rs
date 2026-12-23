@@ -61,6 +61,16 @@ fn ii_stays_ii() {
 }
 
 #[test]
+fn ii_stays_ii_after_stems_with_only_i() {
+    // A stem with no vowel but и is front: шинэ → шинийн, хил → хилийн.
+    eq("shiniin", "шинийн");
+    eq("shiniig", "шинийг");
+    eq("hiliin", "хилийн");
+    eq("shiliig", "шилийг");
+    eq("sar shiniin mend", "сар шинийн мэнд");
+}
+
+#[test]
 fn unchanged_words() {
     eq("hotyg", "хотыг");
     eq("wg", "үг");
