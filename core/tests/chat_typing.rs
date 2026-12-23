@@ -128,3 +128,25 @@ fn the_chat_words_need_the_call() {
     };
     assert_eq!(convert_with("uchigdur ", &plain), "учигдур ");
 }
+
+#[test]
+fn a_soft_ending_before_ye_and_ya_is_a_sign() {
+    eq("tegiye ", "тэгье ");
+    eq("ugiye ", "өгье ");
+    eq("amariya ", "амарья ");
+    eq("aviya ", "авъя ");
+    eq("bodiyo ", "бодъё ");
+}
+
+#[test]
+fn everyday_past_forms_and_requests() {
+    eq("amarla ", "амарлаа ");
+    eq("yadarla ", "ядарлаа ");
+    eq("uulzla ", "уулзлаа ");
+    eq("hurle ", "хүрлээ ");
+    eq("haragdla ", "харагдлаа ");
+    eq("hurgerei ", "хүргээрэй ");
+    eq("ugurei ", "өгөөрэй ");
+    eq("hiigerei ", "хийгээрэй ");
+    eq("helerei ", "хэлээрэй ");
+}
