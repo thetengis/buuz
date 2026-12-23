@@ -49,6 +49,7 @@ jobs:
       # Best effort: a hosted runner may refuse screen capture.
       - name: Screenshot the settings window
         continue-on-error: true
+        timeout-minutes: 2
         run: |
           mkdir -p macos/shots
           open macos/build/Settings.app
