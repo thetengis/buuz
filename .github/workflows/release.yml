@@ -1,0 +1,105 @@
+name: release
+
+# Packages the macOS and Windows downloads. It publishes nothing by default.
+#   - A pull request that changes the packaging only builds and checks the .pkg.
+#   - "Run workflow" builds the .pkg, collects the Windows installers from the
+#     latest windows workflow run on main, and uploads one bundle with checksums.
+#   - A GitHub release (always a draft) needs the input `publish`, and it stops
+#     while issue #84 (the manual test) is open. See AGENTS.md rule 6.
+on:
+  pull_request:
+    paths: ["macos/package.sh", "macos/uninstall.sh", ".github/workflows/release.yml"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, for example 2.0.0"
+        default: "2.0.0"
+        required: true
+      publish:
+        description: "Create a draft GitHub release (refused while issue #84 is open)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # only the draft release step uses it
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ffi
+      - name: Build the apps
+        run: macos/build.sh
+      - name: Build the installer package
+        env:
+          VERSION: ${{ inputs.version || '2.0.0' }}
+        run: macos/package.sh "$VERSION"
+      - name: Check the package
+        run: |
+          pkg=$(ls macos/build/Buuz-*-macos.pkg)
+          pkgutil --check-signature "$pkg" || true
+          pkgutil --expand "$pkg" /tmp/buuz-expanded
+          pkgutil --payload-files /tmp/buuz-expanded/ime.pkg | grep -q "Input Methods/Buuz.app/Contents/MacOS/Buuz"
+          pkgutil --payload-files /tmp/buuz-expanded/app.pkg | grep -q "Applications/Buuz.app/Contents/MacOS/BuuzSettings"
+      # Install the package for real, check it, uninstall it, check again.
+      - name: Install and uninstall the package
+        run: |
+          sudo installer -pkg macos/build/Buuz-*-macos.pkg -target /
+          test -d "/Library/Input Methods/Buuz.app"
+          test -d "/Applications/Buuz.app"
+          macos/uninstall.sh --purge
+          test ! -e "/Library/Input Methods/Buuz.app"
+          test ! -e "/Applications/Buuz.app"
+      - name: Collect the downloads and checksums
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir dist
+          cp macos/build/Buuz-*-macos.pkg macos/build/Buuz-uninstall.command dist/
+          # The Windows installers come from the latest windows run on main.
+          run=$(gh api "repos/${{ github.repository }}/actions/workflows/windows.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          [ -n "$run" ] && [ "$run" != null ] || { echo "No successful windows run on main. Run the windows workflow first." >&2; exit 1; }
+          for arch in x64 arm64; do
+            gh run download "$run" --repo "${{ github.repository }}" --name "buuz-windows-$arch" --dir "win-$arch"
+            find "win-$arch" -name "Buuz-*-windows-$arch.exe" -exec cp {} dist/ \;
+          done
+          ls dist/Buuz-*-windows-x64.exe dist/Buuz-*-windows-arm64.exe
+          (cd dist && shasum -a 256 Buuz-* > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: buuz-release-bundle
+          path: |
+            dist
+            macos/build/Buuz-*-macos.pkg
+          retention-days: 30
+      - name: Draft release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          state=$(gh api "repos/${{ github.repository }}/issues/84" --jq .state)
+          if [ "$state" != closed ]; then
+            echo "Issue #84 (the manual test) is still open. Not creating a release." >&2
+            exit 1
+          fi
+          gh release create "v$VERSION" dist/* --repo "${{ github.repository }}" --draft \
+            --title "Buuz $VERSION" --notes "Unsigned preview build. See the README for install steps."
