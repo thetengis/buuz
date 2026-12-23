@@ -1,0 +1,75 @@
+name: macos-shots
+
+# Screenshots of every welcome step on macOS, in both languages. Apart from
+# the `macos` workflow, so a slow screen capture never holds a merge.
+on:
+  push:
+    branches: [main]
+    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos-shots.yml"]
+  pull_request:
+    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos-shots.yml"]
+  workflow_dispatch:
+
+# Read-only token. Actions are pinned to full commit SHAs (Dependabot bumps them).
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ffi
+      - name: Build the universal Buuz.app
+        run: macos/build.sh
+      # Screenshot of the settings window, to compare with design/desktop-onboarding/.
+      # Best effort: a hosted runner may refuse screen capture.
+      - name: Screenshot the settings window
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          mkdir -p macos/shots
+          id=com.thetengis.Buuz
+          # Every welcome and lesson step in both languages, then the settings window.
+          for lang in mn en; do
+            for step in welcome privacy add key switchTo lesson1 lesson2 lesson3 lesson4 lesson5 lesson6 lesson7 lesson8 done settings; do
+              defaults write $id language "$lang"
+              if [ "$step" = settings ]; then
+                defaults write $id onboarding.done 1
+              else
+                defaults delete $id onboarding.done 2>/dev/null || true
+                defaults write $id tour.step "$step"
+              fi
+              open macos/build/Settings.app
+              sleep 4
+              screencapture -x "macos/shots/$step-$lang.png"
+              pkill -x BuuzSettings || true
+              sleep 1
+            done
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        continue-on-error: true
+        with:
+          name: buuz-macos-shots
+          path: macos/shots
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: buuz-macos-welcome-shots
+          path: macos/shots
+          retention-days: 14
