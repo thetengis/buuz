@@ -21,6 +21,7 @@ import { PieceCache } from "./pieces";
 import { committedWord } from "./echo";
 import { canShareText, shareText } from "./share";
 import { loadDraft, saveDraft, sessionStore } from "./draft";
+import { setupCampaignCleanup } from "./campaign";
 
 setupLang();
 
@@ -1294,6 +1295,8 @@ for (const tab of tabs) {
     }
   });
 }
+
+setupCampaignCleanup();
 
 // Footer links on other pages point to /?feedback=1 to open the panel here.
 if (new URLSearchParams(location.search).has("feedback")) {
