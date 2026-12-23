@@ -414,6 +414,9 @@ fn evidence(rs: &RuleSet, tokens: &[Token], idx: usize) -> Option<u8> {
     if gives(rs, tok, 'е') {
         return None;
     }
+    if is_jee_suffix(rs, tokens, idx) {
+        return None;
+    }
     for rule in tok_rules(rs, tok) {
         if rule.flags & X_MF != 0 {
             // An explicit ү right after г is the suffix -гүй (болохгүй). The
@@ -430,6 +433,24 @@ fn evidence(rs: &RuleSet, tokens: &[Token], idx: usize) -> Option<u8> {
         }
     }
     None
+}
+
+/// True if token `idx` is part of a final -жээ or -чээ. The suffix is always
+/// э, also after a back stem (болжээ), so its `e` keys are no evidence.
+fn is_jee_suffix(rs: &RuleSet, tokens: &[Token], idx: usize) -> bool {
+    let n = tokens.len();
+    if n < 4 || idx + 2 < n || !gives(rs, &tokens[idx], 'э') {
+        return false;
+    }
+    // Final two э keys, then ж or ч, and a stem before them.
+    let ee = n - 2;
+    gives(rs, &tokens[ee], 'э')
+        && gives(rs, &tokens[n - 1], 'э')
+        && idx >= ee
+        && (gives(rs, &tokens[ee - 1], 'ж')
+            || tok_rules(rs, &tokens[ee - 1])
+                .first()
+                .is_some_and(|r| r.to.len() == 1 && to_lower(r.to[0]) == 'ч'))
 }
 
 fn is_vowel(c: char) -> bool {

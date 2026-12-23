@@ -176,11 +176,13 @@ On screen, earlier letters can change when a later vowel arrives (`у` → `ү`
 while typing `unee`). After the first deciding vowel the word still switches
 gender left to right, as before.
 
-Two keys are **not** evidence for the look-ahead (they still switch the
+Three keys are **not** evidence for the look-ahead (they still switch the
 gender for the letters after them):
 
 - `ye` (е): mostly a loanword vowel. `kofye` → кофе, `akadyemiig` →
   академийг.
+- The final -жээ or -чээ: its suffix is always э. `boljee` → болжээ,
+  `togtjee` → тогтжээ.
 - An explicit ү (`w`, `wi`, `u'`, `ü`, ...) right after `g`: it is the suffix
   -гүй. `bolohgwi` → болохгүй, `ugwi` → угүй.
 

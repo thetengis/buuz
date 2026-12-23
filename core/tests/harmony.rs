@@ -99,6 +99,14 @@ fn ye_is_not_evidence() {
 }
 
 #[test]
+fn jee_suffix_is_not_evidence() {
+    eq("boljee", "болжээ");
+    eq("togtjee", "тогтжээ");
+    eq("yavjee", "явжээ");
+    eq("ireechee", "ирээчээ");
+}
+
+#[test]
 fn guards() {
     eq("ijil", "ижил");
     eq("hiij", "хийж");
