@@ -339,6 +339,17 @@ fn y_edits(cur: &[char], out: &mut Vec<char>, vowels_changed: bool, f: &mut dyn 
     }
     // A typed `iye`, `iya` or `iyo` gives `ие`, `ия` or `иё`: the `и` is the
     // sign of a hortative ending (`tegiye` gives тэгье, `aviya` gives авъя).
+    // A typed `ya` after a consonant lacks the sign (`uulzya` gives уулзъя).
+    if n >= 3
+        && matches!(cur[n - 1], 'е' | 'я' | 'ё')
+        && !is_vowel(cur[n - 2])
+        && !matches!(cur[n - 2], 'ь' | 'ъ' | 'й')
+    {
+        for sign in ['ь', 'ъ'] {
+            fill(out, &cur[..n - 1], &[sign], &cur[n - 1..]);
+            f(out);
+        }
+    }
     if n >= 3 && cur[n - 2] == 'и' && matches!(cur[n - 1], 'е' | 'я' | 'ё') {
         for sign in ['ь', 'ъ'] {
             fill(out, &cur[..n - 2], &[sign], &cur[n - 1..]);

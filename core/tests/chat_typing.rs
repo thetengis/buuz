@@ -157,3 +157,10 @@ fn a_missing_long_vowel_in_the_middle_and_at_the_end() {
     eq("bugdere ", "бүгдээрээ ");
     eq("gantsara ", "ганцаараа ");
 }
+
+#[test]
+fn a_typed_ya_after_a_consonant_may_need_a_sign() {
+    eq("uulzya ", "уулзъя ");
+    eq("yarya ", "ярья ");
+    eq("avya ", "авъя ");
+}
