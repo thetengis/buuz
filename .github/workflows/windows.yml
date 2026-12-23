@@ -202,18 +202,33 @@ jobs:
       # Screenshot of the settings window, to compare with design/desktop-onboarding/.
       - name: Screenshot the settings window
         continue-on-error: true
+        timeout-minutes: 6
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force windows/shots | Out-Null
-          $app = Start-Process windows/build/Release/buuz_settings.exe -PassThru
-          Start-Sleep -Seconds 5
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          $g = [System.Drawing.Graphics]::FromImage($bmp)
-          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
-          $bmp.Save("windows/shots/settings-${{ matrix.arch }}.png")
-          Stop-Process -Id $app.Id -Force
+          $conf = Join-Path $env:APPDATA "Buuz\app.conf"
+          New-Item -ItemType Directory -Force (Split-Path $conf) | Out-Null
+          # Every welcome step in both languages, then the settings window.
+          $shots = @()
+          foreach ($lang in "mn", "en") {
+            foreach ($step in 0..6) { $shots += ,@($lang, $step, $false) }
+            $shots += ,@($lang, 0, $true)
+          }
+          foreach ($s in $shots) {
+            $lang, $step, $done = $s
+            Set-Content $conf "lang = `"$lang`"`nstep = $step`nonboarded = $($done.ToString().ToLower())`n"
+            $app = Start-Process windows/build/Release/buuz_settings.exe -PassThru
+            Start-Sleep -Seconds 3
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $name = if ($done) { "settings" } else { "step$step" }
+            $bmp.Save("windows/shots/$name-$lang-${{ matrix.arch }}.png")
+            Stop-Process -Id $app.Id -Force
+            Start-Sleep -Milliseconds 500
+          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         continue-on-error: true

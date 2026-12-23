@@ -49,12 +49,27 @@ jobs:
       # Best effort: a hosted runner may refuse screen capture.
       - name: Screenshot the settings window
         continue-on-error: true
-        timeout-minutes: 2
+        timeout-minutes: 8
         run: |
           mkdir -p macos/shots
-          open macos/build/Settings.app
-          sleep 6
-          screencapture -x macos/shots/settings.png
+          id=com.thetengis.Buuz
+          # Every welcome and lesson step in both languages, then the settings window.
+          for lang in mn en; do
+            for step in welcome privacy add key switchTo lesson1 lesson2 lesson3 lesson4 lesson5 lesson6 lesson7 lesson8 done settings; do
+              defaults write $id language "$lang"
+              if [ "$step" = settings ]; then
+                defaults write $id onboarding.done 1
+              else
+                defaults delete $id onboarding.done 2>/dev/null || true
+                defaults write $id tour.step "$step"
+              fi
+              open macos/build/Settings.app
+              sleep 4
+              screencapture -x "macos/shots/$step-$lang.png"
+              pkill -x BuuzSettings || true
+              sleep 1
+            done
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         continue-on-error: true
