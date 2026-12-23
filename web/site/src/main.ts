@@ -19,6 +19,7 @@ import { readPaste } from "./paste";
 import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, removeUserWord } from "./userdict";
 import { PieceCache } from "./pieces";
 import { committedWord } from "./echo";
+import { loadDraft, saveDraft, sessionStore } from "./draft";
 
 setupLang();
 
@@ -857,6 +858,7 @@ async function paste(): Promise<void> {
   if (r.kind === "text") {
     if (latin.value !== before) return; // the person typed while the read was pending
     latin.value = r.text;
+    keepDraft();
     render();
     fit();
     syncCaret();
@@ -951,11 +953,40 @@ mascot.addEventListener("animationend", () => mascot.classList.remove("puff", "h
 copyX.addEventListener("click", () => void copy());
 clearX.addEventListener("click", () => {
   latin.value = "";
+  keepDraft();
   render();
   syncCaret();
   fit();
   latin.focus();
 });
+
+// The text survives a reload and a phone that discards the tab (src/draft.ts,
+// #158). Saved after a short pause and when the page is hidden; restored into
+// an empty box. The init below converts it once the wasm module is ready.
+const tabStore = sessionStore();
+let draftTimer: number | undefined;
+function keepDraft(): void {
+  window.clearTimeout(draftTimer);
+  saveDraft(tabStore, latin.value);
+}
+latin.addEventListener("input", () => {
+  window.clearTimeout(draftTimer);
+  draftTimer = window.setTimeout(keepDraft, 400);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) keepDraft();
+});
+window.addEventListener("pagehide", keepDraft);
+if (latin.value === "") {
+  const kept = loadDraft(tabStore);
+  if (kept) {
+    latin.value = kept;
+    latin.setSelectionRange(kept.length, kept.length);
+    latin.placeholder = "";
+    fit();
+    syncCaret();
+  }
+}
 document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
     e.preventDefault();
