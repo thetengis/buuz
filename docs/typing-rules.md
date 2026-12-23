@@ -841,6 +841,12 @@ the word list. It is on in smart mode and off in classic mode.
   times the other type. The result keeps the typed vowels: `усаас` gives
   `уснаас`, `баанаас` gives `баагаас`. The accusative gets no hidden н. The
   comitative has no step 2.
+- **Step 3, class rules (issue #140).** This step runs only when steps 1
+  and 2 find nothing. The end of the stem then gives its type. Nouns in
+  `-лгаа`, `-лгээ`, `-лгоо` and `-лгөө` take the hidden н (22 of 22 listed
+  stems do). So `barivchilgaagiin` gives `баривчилгааны`, and
+  `hevlelgeegees` gives `хэвлэлгээнээс`. The accusative keeps `г`. Add a
+  class only when it is 95% predictable and a native speaker accepts it.
 - **Guard G3.** In step 2, a form `S` + `г` (or `S` + `н`) is no evidence when
   `S` + `г` (or `S` + `н`) is itself a listed word. Then the `г` or `н` most
   likely belongs to the stem: `багийн` is `баг` + `ийн`, not `ба` + `гийн`.

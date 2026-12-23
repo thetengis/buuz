@@ -532,3 +532,29 @@ fn suffix_choice_is_fast_per_word_on_the_real_list() {
         assert!(p99 < 1_000_000, "p99 {p99} ns");
     }
 }
+
+/// Step 3 (issue #140): a noun in -лгаа, -лгээ, -лгоо or -лгөө takes the
+/// hidden н, also when the list has no other form of it.
+#[test]
+fn lgaa_nouns_take_hidden_n() {
+    // баривчилгаа is listed (14), with no case form.
+    assert_eq!(commit(real(), "barivchilgaagiin"), "баривчилгааны");
+    assert_eq!(commit(real(), "barivchilgaagaas"), "баривчилгаанаас");
+    assert_eq!(commit(real(), "tomilgoogiin"), "томилгооны");
+    assert_eq!(commit(real(), "tomilgoogoos"), "томилгооноос");
+    // Not in the list at all.
+    assert_eq!(commit(small("а\t1\n"), "hevlelgeegiin"), "хэвлэлгээний");
+    assert_eq!(commit(small("а\t1\n"), "hevlelgeegees"), "хэвлэлгээнээс");
+}
+
+#[test]
+fn lgaa_rule_leaves_other_words() {
+    // The accusative of a long vowel is -г: no н.
+    assert_eq!(commit(real(), "barivchilgaag"), "баривчилгааг");
+    // Typed with н already.
+    assert_eq!(commit(real(), "barivchilgaany"), "баривчилгааны");
+    // Other long-vowel stems are not a class rule (not 95% predictable).
+    assert_eq!(commit(small("а\t1\n"), "taraagiin"), "тараагийн");
+    // A stem with лг that does not end in a long vowel.
+    assert_eq!(commit(small("а\t1\n"), "algiin"), "алгийн");
+}
