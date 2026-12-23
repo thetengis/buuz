@@ -5,6 +5,7 @@
 #include <msctf.h>
 #include <shellapi.h>
 #include <shlobj.h>
+#include <wincodec.h>
 
 #include <fstream>
 #include <sstream>
@@ -133,6 +134,80 @@ HWND label(const std::wstring& text, int x, int y, int w, int h, HFONT font = nu
     return add(c);
 }
 
+// Loads the Buuz Buddy picture from the resources and scales it to `size`
+// pixels. The window is white, so the picture is blended on white here.
+HBITMAP load_buddy(int size) {
+    HRSRC res = FindResourceW(nullptr, MAKEINTRESOURCEW(101), RT_RCDATA);
+    if (!res) return nullptr;
+    HGLOBAL mem = LoadResource(nullptr, res);
+    const void* data = mem ? LockResource(mem) : nullptr;
+    const DWORD len = SizeofResource(nullptr, res);
+    if (!data || len == 0) return nullptr;
+
+    IWICImagingFactory* factory = nullptr;
+    if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))))
+        return nullptr;
+    HBITMAP result = nullptr;
+    IWICStream* stream = nullptr;
+    IWICBitmapDecoder* decoder = nullptr;
+    IWICBitmapFrameDecode* frame = nullptr;
+    IWICBitmapScaler* scaler = nullptr;
+    IWICFormatConverter* conv = nullptr;
+    if (SUCCEEDED(factory->CreateStream(&stream)) &&
+        SUCCEEDED(stream->InitializeFromMemory(const_cast<BYTE*>(static_cast<const BYTE*>(data)), len)) &&
+        SUCCEEDED(factory->CreateDecoderFromStream(stream, nullptr, WICDecodeMetadataCacheOnDemand, &decoder)) &&
+        SUCCEEDED(decoder->GetFrame(0, &frame)) && SUCCEEDED(factory->CreateBitmapScaler(&scaler)) &&
+        SUCCEEDED(scaler->Initialize(frame, static_cast<UINT>(size), static_cast<UINT>(size),
+                                     WICBitmapInterpolationModeFant)) &&
+        SUCCEEDED(factory->CreateFormatConverter(&conv)) &&
+        SUCCEEDED(conv->Initialize(scaler, GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, nullptr, 0.0,
+                                   WICBitmapPaletteTypeCustom))) {
+        BITMAPINFO bi = {};
+        bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth = size;
+        bi.bmiHeader.biHeight = -size;
+        bi.bmiHeader.biPlanes = 1;
+        bi.bmiHeader.biBitCount = 32;
+        bi.bmiHeader.biCompression = BI_RGB;
+        void* bits = nullptr;
+        result = CreateDIBSection(nullptr, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+        if (result && bits &&
+            SUCCEEDED(conv->CopyPixels(nullptr, static_cast<UINT>(size) * 4, static_cast<UINT>(size) * 4 * size,
+                                       static_cast<BYTE*>(bits)))) {
+            BYTE* px = static_cast<BYTE*>(bits);
+            for (int i = 0; i < size * size; ++i, px += 4) {
+                const int a = px[3];
+                for (int c = 0; c < 3; ++c) px[c] = static_cast<BYTE>((px[c] * a + 255 * (255 - a)) / 255);
+                px[3] = 255;
+            }
+        } else if (result) {
+            DeleteObject(result);
+            result = nullptr;
+        }
+    }
+    if (conv) conv->Release();
+    if (scaler) scaler->Release();
+    if (frame) frame->Release();
+    if (decoder) decoder->Release();
+    if (stream) stream->Release();
+    factory->Release();
+    return result;
+}
+
+// A picture of the Buuz Buddy at (x, y), `size` pixels square. Falls back to
+// the dumpling emoji if the picture cannot load.
+void buddy(int x, int y, int size) {
+    static HBITMAP bmp = load_buddy(size);
+    if (!bmp) {
+        label(L"🥟", x, y, size, size, g.font_title);
+        return;
+    }
+    HWND c = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | WS_VISIBLE | SS_BITMAP, x, y, size, size, g.hwnd, nullptr,
+                             nullptr, nullptr);
+    SendMessageW(c, STM_SETIMAGE, IMAGE_BITMAP, reinterpret_cast<LPARAM>(bmp));
+    add(c);
+}
+
 HWND button(const std::wstring& text, int id, int x, int y, int w, int h, DWORD style = BS_PUSHBUTTON) {
     HWND c = CreateWindowExW(0, L"BUTTON", text.c_str(), WS_CHILD | WS_VISIBLE | WS_TABSTOP | style, x, y, w, h, g.hwnd,
                              reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), nullptr, nullptr);
@@ -197,7 +272,7 @@ void update_try_tasks() {
 }
 
 void page_welcome() {
-    label(L"🥟", 40, 40, 100, 90, g.font_title);
+    buddy(40, 30, 100);
     label(T("welcome_title"), 40, 140, 680, 50, g.font_big);
     label(T("welcome_line"), 40, 200, 680, 30);
     label(widen(tr(g.state.lang, "welcome_demo_in")) + L"   →   " + widen(tr(g.state.lang, "welcome_demo_out")), 40, 250,

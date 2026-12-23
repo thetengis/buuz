@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Resources of the settings app: the Buuz Buddy picture (PNG, 256 px).
+#define IDR_BUDDY 101
+IDR_BUDDY RCDATA "../../brand/export/buuz-buddy-256.png"
