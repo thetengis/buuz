@@ -23,3 +23,8 @@ See data/wordlist/LICENSE.
 
 data/benchmark/ holds typing-habit pairs generated from that word list. It is
 licensed under CC BY-SA 4.0 as well. See data/benchmark/LICENSE.
+
+web/site/src/fonts/nunito-buuz.woff2 is a subset of the Nunito font
+(Copyright 2014 The Nunito Project Authors, https://github.com/googlefonts/nunito),
+licensed under the SIL Open Font License, Version 1.1. See
+web/site/src/fonts/OFL.txt.
