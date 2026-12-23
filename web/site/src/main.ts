@@ -1244,3 +1244,21 @@ if (new URLSearchParams(location.search).has("feedback")) {
   history.replaceState(null, "", location.pathname);
   openPanel();
 }
+
+// Offline support (public/sw.js, #169): after this visit the page works with
+// no network. The worker gets the list of files this page loaded, because the
+// first visit loads them before the worker runs.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("/sw.js")
+      .then(() => navigator.serviceWorker.ready)
+      .then((reg) => {
+        const urls = performance.getEntriesByType("resource").map((r) => r.name);
+        urls.push(...[...document.querySelectorAll<HTMLLinkElement>("link[rel~=icon], link[rel=manifest]")].map((l) => l.href));
+        reg.active?.postMessage({ type: "keep", page: location.href, urls });
+      })
+      .catch(() => {});
+  });
+}
+
