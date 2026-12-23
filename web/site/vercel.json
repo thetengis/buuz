@@ -106,6 +106,70 @@
   ],
   "rewrites": [
     {
+      "source": "/fb",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fb/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/g",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/g/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/m",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/m/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tt",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/tt/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/th",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/th/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/p",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/p/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/hn",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/hn/",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/r",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/r/",
+      "destination": "/en/index.html"
+    },
+    {
       "source": "/privacy",
       "destination": "/privacy.html"
     },

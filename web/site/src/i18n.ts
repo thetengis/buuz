@@ -8,6 +8,7 @@
 // English-language phones and browsers, and they are this site's audience.
 
 import { MORE, more, type MoreLang } from "./i18n-more.ts";
+import { pageOf } from "./shortlinks.ts";
 
 export type Lang = "mn" | "en" | "ru" | MoreLang;
 
@@ -811,6 +812,7 @@ export const PATHS = Object.fromEntries(ALL_LANGS.map((l) => [l, l === "mn" ? "/
 
 /** The page language a path belongs to, or null (the Mongolian root is "/"). */
 export function langOfPath(path: string): Lang | null {
+  path = pageOf(path);
   for (const l of ALL_LANGS) if (l !== "mn" && (path === PATHS[l] || path === PATHS[l].slice(0, -1) || path.startsWith(PATHS[l] + "index"))) return l;
   return path === "/" || path === "/index.html" ? "mn" : null;
 }
@@ -960,7 +962,7 @@ export function setupLang(): void {
   if (lang !== "mn") apply(lang); // the HTML of "/" is Mongolian
   else current = "mn";
   // A saved choice or ?lang= on the root page moves to that language's own URL.
-  if (langOfPath(location.pathname) === "mn" && lang !== "mn") history.replaceState(null, "", PATHS[lang]);
+  if (langOfPath(location.pathname) === "mn" && lang !== "mn") history.replaceState(null, "", PATHS[lang] + location.search + location.hash);
   const choose = (next: Lang): void => {
     save(next);
     apply(next);
