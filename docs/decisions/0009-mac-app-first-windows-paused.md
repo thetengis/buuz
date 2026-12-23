@@ -1,6 +1,6 @@
 # 0009: Finish the macOS app first, pause Windows
 
-Status: Accepted
+Status: Superseded on 2026-12-22. The maintainer lifted the pause.
 Date: 2026-11-21
 
 ## Context
