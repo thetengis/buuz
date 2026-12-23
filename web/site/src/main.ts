@@ -3,7 +3,7 @@
 
 import "@fontsource-variable/nunito/wght.css";
 import "./style.css";
-import init, { config_keys, config_remove_key, config_set_classic, config_set_option, convert_scheme, convert_with_config, key_table, scheme_for_language, scheme_ids, scheme_is_draft } from "./wasm/buuz.js";
+import init, { config_keys, config_remove_key, config_set_classic, config_set_option, convert_scheme, convert_with_config, key_table, scheme_for_language, scheme_ids, scheme_is_draft, word_list_loaded } from "./wasm/buuz.js";
 import { TYPING_LANGS, formatOf, formatsOf, groupKeys, sampleKeys, type KeyOf } from "./mapping";
 import wasmUrl from "./wasm/buuz_bg.wasm?url";
 import { lang, setupLang, t, fmt, issueText, type Key } from "./i18n";
@@ -17,6 +17,7 @@ import wordListUrl from "../../../data/wordlist/mn.txt?url";
 import { CalibrationFlow, saveError, type Outcome } from "./calibration";
 import { readPaste } from "./paste";
 import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, removeUserWord } from "./userdict";
+import { PieceCache } from "./pieces";
 
 setupLang();
 
@@ -50,11 +51,16 @@ const cyr = document.getElementById("cyr") as HTMLTextAreaElement;
 const status = document.getElementById("status") as HTMLElement;
 const mascot = document.getElementById("mascot") as HTMLElement;
 
-// The mascot puffs while you type and hops when you copy. Restarting the
-// animation needs the class removed and a reflow before adding it back.
+// The mascot puffs while you type and hops when you copy. Restarting a running
+// animation needs the class removed and a reflow before adding it back. The
+// reflow lays out the whole page, so do it only when an animation runs (#156).
+const stillMascot = matchMedia("(prefers-reduced-motion: reduce)");
 function animate(cls: "puff" | "hop"): void {
-  mascot.classList.remove("puff", "hop");
-  void mascot.offsetWidth;
+  if (stillMascot.matches) return;
+  if (mascot.classList.contains("puff") || mascot.classList.contains("hop")) {
+    mascot.classList.remove("puff", "hop");
+    void mascot.offsetWidth;
+  }
   mascot.classList.add(cls);
 }
 
@@ -373,6 +379,8 @@ function loadWords(): void {
   if (!ready || !typesMongolian()) return;
   const s = switchesOf(config);
   if (!s.completion && !s.autocorrect && !s.wordChoice && !s.suffixChoice && !s.roundingHarmony) return;
+  // Once loaded, this runs on every key: the input handler converts, so do nothing here (#156).
+  if (word_list_loaded()) return;
   // After the list loads, convert again so autocorrect and word choice show in the output.
   void ensureWordList(wordListUrl, location.href, fetch).then((ok) => {
     updateHint();
@@ -429,12 +437,21 @@ latin.addEventListener("keydown", (e) => {
   }
 });
 
+// Kept results of the pieces of the text (src/pieces.ts): a key converts only
+// the piece it changed. Everything that changes a result is in the context.
+const pieces = new PieceCache();
+const convertPiece = (piece: string): string => convert_with_config(piece, config);
+const convertSchemePiece = (piece: string): string => convert_scheme(scheme, piece);
+
 function render(): void {
-  // convert_with_config() is microseconds even for long pastes (the core reads
-  // the config once per change), so run it synchronously on every input
-  // event: no debounce, no frame delay.
+  // Synchronous on every input event: no debounce, no frame delay. Only the
+  // changed piece runs through the core, so long text stays fast (#156).
   const text = latin.value.normalize("NFC");
-  cyr.value = !ready ? "" : typesMongolian() ? convert_with_config(text, config) : convert_scheme(scheme, text);
+  if (!ready) return void (cyr.value = "");
+  const mongolian = typesMongolian();
+  const context = `${scheme}\u0000${mongolian ? config : ""}\u0000${word_list_loaded()}\u0000${userText}`;
+  const out = pieces.convert(text, context, mongolian ? convertPiece : convertSchemePiece);
+  if (cyr.value !== out) cyr.value = out;
 }
 
 // Settings file: export the config as text or a .buuz file, import it by
@@ -832,23 +849,44 @@ pasteX.addEventListener("click", () => void paste());
 
 // Phones: Google Translate-style. Both boxes grow with their text (capped), so
 // input, result and the copy button stay above the on-screen keyboard.
+// Where the browser can size a box to its text (field-sizing), CSS does it with
+// no layout read per key; the caps come from the visible height (#156).
 const phone = matchMedia("(max-width: 640px)");
+const cssSizing = typeof CSS !== "undefined" && CSS.supports("field-sizing", "content");
+document.documentElement.classList.toggle("fit-css", cssSizing);
+const fitLen = new WeakMap<HTMLTextAreaElement, number>(); // text length when the box reached its cap
+function setCaps(): void {
+  const h = window.visualViewport?.height ?? innerHeight;
+  document.documentElement.style.setProperty("--cap-latin", Math.max(Math.round(h * 0.3), 96) + "px");
+  document.documentElement.style.setProperty("--cap-cyr", Math.max(Math.round(h * 0.32), 96) + "px");
+}
 function fit(): void {
   for (const el of [latin, cyr]) {
-    el.rows = phone.matches ? 2 : 7;
-    if (!phone.matches) {
-      el.style.height = "";
+    const rows = phone.matches ? 2 : 7;
+    if (el.rows !== rows) el.rows = rows;
+    if (!phone.matches || cssSizing) {
+      if (el.style.height) el.style.height = "";
       continue;
     }
+    // At its cap, a box that only got longer keeps its height: skip the layout read.
+    const capped = fitLen.get(el);
+    if (capped !== undefined && el.value.length >= capped) continue;
     el.style.height = "auto";
     const cap = Math.round((window.visualViewport?.height ?? innerHeight) * (el === latin ? 0.3 : 0.32));
-    el.style.height = Math.min(el.scrollHeight + 2, Math.max(cap, 96)) + "px";
+    const height = Math.min(el.scrollHeight + 2, Math.max(cap, 96));
+    el.style.height = height + "px";
+    if (height === Math.max(cap, 96)) fitLen.set(el, el.value.length);
+    else fitLen.delete(el);
   }
   clearX.hidden = latin.value === "";
   syncPaste();
 }
+setCaps();
 phone.addEventListener("change", fit);
 window.visualViewport?.addEventListener("resize", () => {
+  setCaps();
+  fitLen.delete(latin);
+  fitLen.delete(cyr);
   fit();
   // Keep the toast just above the keyboard.
   const vv = window.visualViewport!;
