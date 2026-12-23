@@ -47,6 +47,14 @@ pub fn convert_scheme(id: &str, input: &str) -> String {
     }
 }
 
+/// Write Mongolian Cyrillic in Latin letters (issue #176). `style` is
+/// `casual` or `mns`; an unknown style gives `casual`.
+#[wasm_bindgen]
+pub fn to_latin(input: &str, style: &str) -> String {
+    let style = buuz_core::LatinStyle::from_id(style).unwrap_or(buuz_core::LatinStyle::Casual);
+    buuz_core::romanize(input, style)
+}
+
 /// The scheme ids in the order a settings list shows them, comma separated.
 #[wasm_bindgen]
 pub fn scheme_ids() -> String {
