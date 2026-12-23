@@ -45,6 +45,22 @@ jobs:
           test -s macos/build/Buuz.app/Contents/Resources/mn.txt
           plutil -lint macos/build/Settings.app/Contents/Info.plist
           test -s macos/build/Settings.app/Contents/Resources/Strings/strings.mn.json
+      # Screenshot of the settings window, to compare with design/desktop-onboarding/.
+      # Best effort: a hosted runner may refuse screen capture.
+      - name: Screenshot the settings window
+        continue-on-error: true
+        run: |
+          mkdir -p macos/shots
+          open macos/build/Settings.app
+          sleep 6
+          screencapture -x macos/shots/settings.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        continue-on-error: true
+        with:
+          name: buuz-macos-shots
+          path: macos/shots
+          retention-days: 14
       # End to end: install the app, turn it on, send keys through macOS to the
       # real input method, and read what a Cocoa text view shows. No permission
       # prompts are needed. (docs: macos/README.md, "End-to-end test")
