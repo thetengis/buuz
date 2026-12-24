@@ -8,6 +8,7 @@
 // English-language phones and browsers, and they are this site's audience.
 
 import { MORE, more, type MoreLang } from "./i18n-more.ts";
+import { pageOf } from "./shortlinks.ts";
 
 export type Lang = "mn" | "en" | "ru" | MoreLang;
 
@@ -26,6 +27,7 @@ const mn = {
   styleCasual: "Чат",
   styleMns: "Паспорт (MNS 5217)",
   copied: "Хуулагдлаа",
+  copyHold: "Хуулж чадсангүй. Текстийг удаан дараад хуулаарай.",
   paste: "Буулгах",
   pasteBlocked: "Санах ойг уншиж чадсангүй. Оронд нь нүдэнд Ctrl+V (Mac дээр ⌘V) дараарай.",
   pasteEmpty: "Санах ой хоосон байна",
@@ -105,15 +107,15 @@ const mn = {
   signs: "Тэмдэг",
   faqTitle: "Түгээмэл асуулт",
   faq0q: "Латинаар кирилл хэрхэн бичих вэ?",
-  faq0a: "Дээрх нүдэнд латин үсгээр бичихэд шууд кирилл болно. Жишээ нь <kbd>sain baina uu</kbd> гэж бичвэл «сайн байна уу» болно. Гарсан кирилл текстээ «Хуулах» товчоор хуулаад хүссэн газраа буулгаарай.",
-  faq1q: "Латин кирилл хөрвүүлэгч үнэгүй юу?",
-  faq1a: "Тийм, үнэгүй бөгөөд нээлттэй эх. Бүртгүүлэх, нэвтрэх шаардлагагүй.",
+  faq0a: "Дээрх нүдэнд латин үсгээр бичихэд шууд кирилл болно. Жишээ нь <kbd>sain baina uu</kbd> гэж бичвэл «сайн байна уу», <kbd>kirilleer bichih</kbd> гэж бичвэл «кириллээр бичих» болно. Гарсан кирилл текстээ «Хуулах» товчоор хуулаад хүссэн газраа буулгаарай.",
+  faq1q: "Латинаас кирилл рүү хөрвүүлэгч үнэгүй юу?",
+  faq1a: "Тийм. Энэ галиг хөрвүүлэгч үнэгүй бөгөөд нээлттэй эх. Бүртгүүлэх, нэвтрэх шаардлагагүй.",
   faq2q: "Ө, Ү үсгийг яаж бичих вэ?",
   faq2a: "<kbd>q</kbd>, <kbd>ö</kbd> нь ө, <kbd>w</kbd>, <kbd>ü</kbd> нь ү болно. <kbd>vv</kbd> нь үү болно (<kbd>svv</kbd> → сүү). <kbd>o</kbd>, <kbd>u</kbd> нь эгшиг зохицох ёсоор о/ө, у/ү-гийн алийг нь өөрөө сонгоно: <kbd>gar</kbd> → гар, <kbd>geree</kbd> → гэрээ.",
   faq3q: "Бичсэн зүйл маань хаа нэгтээ илгээгдэх үү?",
   faq3a: "Үгүй. Хөрвүүлэлт бүхэлдээ таны төхөөрөмж дээр ажиллана, бичсэн текст хаашаа ч илгээгдэхгүй.",
   faq4q: "Утсан дээр ашиглаж болох уу?",
-  faq4a: "Болно. Утасны хөтөч дээр шууд ажиллана. Windows, macOS-ийн гар удахгүй гарна.",
+  faq4a: "Болно. Утасны хөтөч дээр шууд ажиллана, монгол гар суулгах шаардлагагүй. Жишээ нь <kbd>mongol garaar bichih</kbd> гэж бичвэл «монгол гараар бичих» болно. Windows, macOS-ийн гар удахгүй гарна.",
   faq5q: "Уламжлалт монгол бичгээр (босоо) бичиж болох уу?",
   faq5a: "Одоохондоо болохгүй, зөвхөн кирилл үсгээр бичнэ.",
   faq6q: "Buuz гэж юу вэ?",
@@ -283,6 +285,7 @@ const en: Record<Key, string> = {
   styleCasual: "Chat",
   styleMns: "Passport (MNS 5217)",
   copied: "Copied",
+  copyHold: "Could not copy. Press and hold the text to copy it.",
   paste: "Paste",
   pasteBlocked: "Can't read the clipboard. Press Ctrl+V (⌘V on Mac) in the box instead.",
   pasteEmpty: "Clipboard is empty",
@@ -364,14 +367,14 @@ const en: Record<Key, string> = {
   faqTitle: "Frequently asked questions",
   faq0q: "How do I type Mongolian Cyrillic with a Latin keyboard?",
   faq0a: "Type Latin letters in the top box and Cyrillic appears right away. For example <kbd>sain baina uu</kbd> becomes «сайн байна уу». Press Copy and paste the result wherever you like.",
-  faq1q: "Is the Latin to Cyrillic converter free?",
+  faq1q: "Is this Latin to Mongolian Cyrillic converter free?",
   faq1a: "Yes, it is free and open source. No sign-up or login.",
   faq2q: "How do I type Ө and Ү?",
   faq2a: "<kbd>q</kbd> or <kbd>ö</kbd> gives ө and <kbd>w</kbd> or <kbd>ü</kbd> gives ү. <kbd>vv</kbd> gives үү (<kbd>svv</kbd> → сүү). <kbd>o</kbd> and <kbd>u</kbd> choose о/ө and у/ү by vowel harmony: <kbd>gar</kbd> → гар, <kbd>geree</kbd> → гэрээ.",
   faq3q: "Is what I type sent anywhere?",
   faq3a: "No. Conversion runs entirely on your device and the text never leaves it.",
-  faq4q: "Can I use it on my phone?",
-  faq4a: "Yes, it works in your phone's browser. Keyboards for Windows and macOS are coming soon.",
+  faq4q: "Can I type Mongolian on my phone without a Mongolian keyboard?",
+  faq4a: "Yes. It works in your phone's browser, and you do not need to install a Mongolian keyboard. Keyboards for Windows and macOS are coming soon.",
   faq5q: "Can it write the traditional vertical Mongol script?",
   faq5a: "Not yet. For now it writes Cyrillic only.",
   faq6q: "What is Buuz?",
@@ -539,6 +542,7 @@ const ru: Record<Key, string> = {
   styleCasual: "Чат",
   styleMns: "Паспорт (MNS 5217)",
   copied: "Скопировано",
+  copyHold: "Не удалось скопировать. Нажмите на текст и удерживайте, чтобы скопировать.",
   paste: "Вставить",
   pasteBlocked: "Не удалось прочитать буфер обмена. Нажмите Ctrl+V (⌘V на Mac) в поле ввода.",
   pasteEmpty: "Буфер обмена пуст",
@@ -808,6 +812,7 @@ export const PATHS = Object.fromEntries(ALL_LANGS.map((l) => [l, l === "mn" ? "/
 
 /** The page language a path belongs to, or null (the Mongolian root is "/"). */
 export function langOfPath(path: string): Lang | null {
+  path = pageOf(path);
   for (const l of ALL_LANGS) if (l !== "mn" && (path === PATHS[l] || path === PATHS[l].slice(0, -1) || path.startsWith(PATHS[l] + "index"))) return l;
   return path === "/" || path === "/index.html" ? "mn" : null;
 }
@@ -957,7 +962,7 @@ export function setupLang(): void {
   if (lang !== "mn") apply(lang); // the HTML of "/" is Mongolian
   else current = "mn";
   // A saved choice or ?lang= on the root page moves to that language's own URL.
-  if (langOfPath(location.pathname) === "mn" && lang !== "mn") history.replaceState(null, "", PATHS[lang]);
+  if (langOfPath(location.pathname) === "mn" && lang !== "mn") history.replaceState(null, "", PATHS[lang] + location.search + location.hash);
   const choose = (next: Lang): void => {
     save(next);
     apply(next);
