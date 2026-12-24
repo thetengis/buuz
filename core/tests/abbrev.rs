@@ -260,3 +260,47 @@ fn ni_particle_undo_brings_back_ni() {
     assert_eq!(r.delete_before, 3);
     assert_eq!(c.preedit(), "ни");
 }
+
+/// Chat abbreviations from issue #166. Each key's own conversion is not a
+/// real word, so no typed word is hidden.
+#[test]
+fn chat_abbreviations_166() {
+    for (keys, want) in [
+        ("ymr", "ямар"),
+        ("bl", "бол"),
+        ("blj", "болж"),
+        ("bolku", "болохгүй"),
+        ("shd", "шүү дээ"),
+        ("ttr", "тэгэхээр"),
+        ("tgvl", "тэгвэл"),
+        ("tgsn", "тэгсэн"),
+        ("tgj", "тэгж"),
+        ("tgeed", "тэгээд"),
+        ("ingd", "ингээд"),
+        ("hn", "хүн"),
+        ("mgl", "монгол"),
+        ("yaj", "яаж"),
+        ("yagad", "яагаад"),
+        ("ygd", "яагаад"),
+        ("yrn", "ер нь"),
+        ("bsn", "байсан"),
+        ("bsan", "байсан"),
+        ("bj", "байж"),
+        ("bdg", "байдаг"),
+        ("hrn", "харин"),
+        ("gsn", "гэсэн"),
+        ("gd", "гээд"),
+        ("gdg", "гэдэг"),
+        ("hj", "хийж"),
+        ("irsn", "ирсэн"),
+        ("mgsh", "маргааш"),
+        ("unudr", "өнөөдөр"),
+        ("unuudr", "өнөөдөр"),
+        ("mnii", "миний"),
+        ("chni", "чинь"),
+        ("ugu", "үгүй"),
+    ] {
+        eq(&format!("{keys} "), &format!("{want} "));
+    }
+    eq("ymr ch yrn bl ", "ямар ч ер нь бол ");
+}

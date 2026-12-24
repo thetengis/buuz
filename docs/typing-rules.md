@@ -346,6 +346,26 @@ particle нь; `ни` is not in the word list (issue #45).
 | `yri` | ярья | `baiy` | байя |
 | `shde` | ш дээ | | |
 
+Chat words without vowels (issue #166):
+
+| Type | Get | Type | Get |
+| --- | --- | --- | --- |
+| `ymr` | ямар | `bl` | бол |
+| `blj` | болж | `bolku` | болохгүй |
+| `shd` | шүү дээ | `ttr` | тэгэхээр |
+| `tgvl` | тэгвэл | `tgsn` | тэгсэн |
+| `tgj` | тэгж | `tgeed` | тэгээд |
+| `ingd` | ингээд | `hn` | хүн |
+| `mgl` | монгол | `yaj` | яаж |
+| `yagad`, `ygd` | яагаад | `yrn` | ер нь |
+| `bsn`, `bsan` | байсан | `bj` | байж |
+| `bdg` | байдаг | `hrn` | харин |
+| `gsn` | гэсэн | `gd` | гээд |
+| `gdg` | гэдэг | `hj` | хийж |
+| `irsn` | ирсэн | `mgsh` | маргааш |
+| `unudr`, `unuudr` | өнөөдөр | `mnii` | миний |
+| `chni` | чинь | `ugu` | үгүй |
+
 - **Case** follows the keys: `Bn` → Байна, `BN` → БАЙНА.
 - **Particle:** the expansion hands its gender to a following `uu`
   (`mdku uu` → мэдэхгүй үү, `bn uu` → байна уу).
