@@ -24,6 +24,8 @@ use std::sync::Arc;
 
 use buuz_core::{Composer, Config, Key, WordList};
 
+mod update;
+
 /// A typed letter or input key. `ch` holds the character.
 pub const BUUZ_KEY_CHAR: u32 = 0;
 /// Backspace.
@@ -352,4 +354,46 @@ pub unsafe extern "C" fn buuz_cancel(c: *mut BuuzComposer) {
 #[no_mangle]
 pub extern "C" fn buuz_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
+}
+
+/// Update check helper for the settings apps (never the input method).
+///
+/// `json` is the reply of the GitHub "latest release" API. `current` is the
+/// installed version, for example `2.0.0`. When the release is newer, this
+/// copies its tag (for example `v2.1.0`) into `out` with a NUL byte and
+/// returns the tag length. It returns 0 when there is no newer release, for
+/// a draft or pre-release, for a bad argument, or when `cap` is too small.
+///
+/// # Safety
+///
+/// Each pointer must be valid for its length. `out` must be valid for `cap`
+/// bytes.
+#[no_mangle]
+pub unsafe extern "C" fn buuz_update_newer_tag(
+    json: *const u8,
+    json_len: usize,
+    current: *const u8,
+    current_len: usize,
+    out: *mut u8,
+    cap: usize,
+) -> usize {
+    guard(0, || {
+        if json.is_null() || current.is_null() || out.is_null() {
+            return 0;
+        }
+        let (Ok(json), Ok(current)) = (
+            std::str::from_utf8(slice::from_raw_parts(json, json_len)),
+            std::str::from_utf8(slice::from_raw_parts(current, current_len)),
+        ) else {
+            return 0;
+        };
+        match update::newer_tag(json, current) {
+            Some(tag) if tag.len() < cap => {
+                ptr::copy_nonoverlapping(tag.as_ptr(), out, tag.len());
+                *out.add(tag.len()) = 0;
+                tag.len()
+            }
+            _ => 0,
+        }
+    })
 }

@@ -8,6 +8,7 @@
 #include <wincodec.h>
 
 #include <fstream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -16,6 +17,7 @@
 #include "app_state.h"
 #include "guids.h"
 #include "strings.h"
+#include "update_check.h"
 
 using namespace buuz;
 
@@ -33,7 +35,12 @@ constexpr int kIdOptionBase = 940;
 constexpr int kIdTheme = 960;
 constexpr int kIdRerun = 961;
 constexpr int kIdFeedback = 962;
+constexpr int kIdUpdate = 963;
+constexpr int kIdUpdateOpen = 964;
 constexpr int kIdTryEdit = 970;
+constexpr UINT kMsgUpdate = WM_APP + 1;
+// Keep in step with `Version` in installer/buuz.iss.
+constexpr const char* kVersion = "2.0.0";
 
 constexpr COLORREF kBlue = RGB(0x2F, 0x6F, 0xDE);  // Khadag Blue, primary action
 
@@ -51,6 +58,9 @@ struct App {
     std::vector<HWND> controls;
     HWND add_status = nullptr, shortcut_status = nullptr, try_edit = nullptr;
     HWND tasks[3] = {};
+    // The update check on the About page: 0 not asked, 1 asking, then UpdateResult + 2.
+    int update = 0;
+    std::wstring update_tag;
 };
 
 App g;
@@ -91,6 +101,12 @@ std::wstring widen(const std::string& u8) {
 }
 
 std::wstring T(const char* id) { return widen(tr(g.state.lang, id)); }
+
+std::wstring replace_all(std::wstring text, const std::wstring& from, const std::wstring& to) {
+    for (size_t at = text.find(from); at != std::wstring::npos; at = text.find(from, at + to.size()))
+        text.replace(at, from.size(), to);
+    return text;
+}
 
 // --- Buuz profile --------------------------------------------------------
 
@@ -432,6 +448,17 @@ void page_settings() {
             label(T("about_credit"), x, 140, w, 50);
             label(T("about_license"), x, 200, w, 30);
             button(L"💬  " + T("about_feedback"), kIdFeedback, x, 250, 240, 36);
+            button(L"🔄  " + T("update_check"), kIdUpdate, x, 300, 240, 36);
+            label(T("update_hint"), x + 256, 306, w - 256, 30);
+            if (g.update > 0) {
+                std::wstring line;
+                if (g.update == 1) line = L"⏳";
+                else if (g.update == kUpdateFailed + 2) line = T("update_error");
+                else if (g.update == kUpdateCurrent + 2) line = T("update_current");
+                else line = replace_all(T("update_available"), L"{version}", g.update_tag);
+                label(line, x, 346, w, 30);
+                if (g.update == kUpdateNewer + 2) button(T("update_download"), kIdUpdateOpen, x, 380, 160, 36);
+            }
             break;
     }
 }
@@ -509,6 +536,13 @@ void on_command(int id, int code) {
         g.state.step = 0;
         return build();
     }
+    if (id == kIdUpdate && g.update != 1) {
+        g.update = 1;
+        update_check_async(g.hwnd, kMsgUpdate, kVersion);
+        return build();
+    }
+    if (id == kIdUpdateOpen)
+        ShellExecuteW(nullptr, L"open", L"https://github.com/thetengis/buuz/releases/latest", nullptr, nullptr, SW_SHOW);
     if (id == kIdFeedback) ShellExecuteW(nullptr, L"open", L"https://github.com/thetengis/buuz/issues", nullptr, nullptr, SW_SHOW);
 }
 
@@ -548,6 +582,13 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_TIMER:
             if (wp == kTimerAdded) update_add_status();
             return 0;
+        case kMsgUpdate: {
+            std::unique_ptr<std::wstring> tag(reinterpret_cast<std::wstring*>(lp));
+            g.update = static_cast<int>(wp) + 2;
+            g.update_tag = tag ? *tag : std::wstring();
+            if (!g.onboarding && g.page == kAbout) build();
+            return 0;
+        }
         case WM_INPUTLANGCHANGE:
             if (g.shortcut_status) SetWindowTextW(g.shortcut_status, (L"✅  " + T("shortcut_ok")).c_str());
             return 0;
