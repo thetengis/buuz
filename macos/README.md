@@ -35,6 +35,8 @@ You need Xcode command line tools and Rust (`rustup`).
 ```sh
 macos/build.sh test   # Swift tests for this Mac
 macos/build.sh        # build/Buuz.app, universal (arm64 and x86_64), ad-hoc signed
+macos/package.sh      # build/Buuz-<version>-macos.pkg (needs build.sh first)
+macos/uninstall.sh    # remove Buuz (add --purge to delete settings)
 macos/install.sh      # copy to ~/Library/Input Methods and ~/Applications/Buuz.app, restart an open app
 ```
 
