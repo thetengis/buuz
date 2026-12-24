@@ -10,7 +10,7 @@ import { lang, setupLang, t, fmt, issueText, type Key } from "./i18n";
 import { MONGOLIAN, loadScheme, saveScheme, schemeAfterLang } from "./scheme";
 import { applyImport, browserStore, loadConfigState, parseIssue, saveConfig, switchesOf, type Issue } from "./config";
 import phrases from "./phrases.json";
-import { ghostPhrases, shuffled } from "./ghost";
+import { ghostPhrases, shuffled, withSeason } from "./ghost";
 import calibrationSentences from "./calibration.json";
 import { accept, completionAt, ensureWordList, type Completion } from "./completion";
 import wordListUrl from "../../../data/wordlist/mn.txt?url";
@@ -1071,10 +1071,13 @@ document.addEventListener("keydown", (e) => {
 // sits still the moment there is real text, and resumes when the box is empty.
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mongolianPool = (phrases as [string, string][]).map(([l]) => l);
-let pool = shuffled(mongolianPool);
+/** The Mongolian phrases, with holiday greetings first in their season. */
+const mongolianPhrases = (): string[] => withSeason(shuffled(mongolianPool), new Date());
+let pool = mongolianPhrases();
 /** The typewriter shows examples of the typing language that is on. */
 function ghostForScheme(): void {
-  pool = shuffled(ghostPhrases(scheme) ?? mongolianPool);
+  const other = ghostPhrases(scheme);
+  pool = other ? shuffled(other) : mongolianPhrases();
   if (latin.value === "" && !isFocused()) showGhost("", false);
 }
 // While the demo types, hide the real caret so there's only one cursor.

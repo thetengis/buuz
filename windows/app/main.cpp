@@ -373,9 +373,28 @@ void page_settings() {
     switch (g.page) {
         case kHome: {
             bool ok = buuz_added();
-            label((ok ? L"✅  " + T("home_ok") : L"⚠️  " + T("home_fix")), x, 80, w, 40, g.font_big);
-            if (!ok) button(T("btn_add"), kIdSecondary, x, 140, 170, 40);
-            label(T("home_cheat"), x, 220, w, 30);
+            label((ok ? L"✅  " + T("home_ok") : L"⚠️  " + T("home_fix")), x, 70, ok ? w : 300, 36, g.font_big);
+            if (!ok) button(T("btn_add"), kIdSecondary, x + 310, 68, 170, 36);
+            // Try-it box. Leave g.try_edit empty: the checklist belongs to onboarding only.
+            label(T("try_title"), x, 124, w, 28, g.font_big);
+            g.try_edit = nullptr;
+            HWND edit = CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL,
+                                        x, 158, w, 36, g.hwnd, nullptr, nullptr, nullptr);
+            SendMessageW(edit, WM_SETFONT, reinterpret_cast<WPARAM>(g.font_big), TRUE);
+            SendMessageW(edit, EM_SETCUEBANNER, TRUE, reinterpret_cast<LPARAM>(T("try_placeholder").c_str()));
+            add(edit);
+            // Keys table.
+            label(T("tip_keys_title"), x, 216, w, 28, g.font_big);
+            const wchar_t* keys[4] = {L"q", L"w", L"'", L"\""};
+            const wchar_t* outs[4] = {L"ө", L"ү", L"ь", L"ъ"};
+            for (int i = 0; i < 4; ++i) {
+                label(keys[i], x + 20 + i * 110, 250, 40, 30, g.font_big);
+                label(L"→ " + std::wstring(outs[i]), x + 56 + i * 110, 250, 60, 30, g.font_big);
+            }
+            // Shortcut.
+            label(T("shortcut_title"), x, 300, w, 28, g.font_big);
+            label(L"⊞  " + T("shortcut_win_space"), x + 20, 334, w - 20, 30);
+            label(L"⌨️  " + T("shortcut_alt_shift"), x + 20, 366, w - 20, 30);
             break;
         }
         case kTyping: {
