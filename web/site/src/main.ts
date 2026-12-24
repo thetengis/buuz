@@ -10,7 +10,7 @@ import { lang, setupLang, t, fmt, issueText, type Key } from "./i18n";
 import { MONGOLIAN, loadScheme, saveScheme, schemeAfterLang } from "./scheme";
 import { applyImport, browserStore, loadConfigState, parseIssue, saveConfig, switchesOf, type Issue } from "./config";
 import phrases from "./phrases.json";
-import { ghostPhrases, shuffled } from "./ghost";
+import { ghostPhrases, shuffled, withSeason } from "./ghost";
 import calibrationSentences from "./calibration.json";
 import { accept, completionAt, ensureWordList, type Completion } from "./completion";
 import wordListUrl from "../../../data/wordlist/mn.txt?url";
@@ -20,7 +20,9 @@ import { addUserWord, clearUserDict, entriesOf, importUserDict, loadUserDict, re
 import { PieceCache } from "./pieces";
 import { committedWord } from "./echo";
 import { canShareText, shareText } from "./share";
+import { copyText } from "./copy";
 import { loadDraft, saveDraft, sessionStore } from "./draft";
+import { setupCampaignCleanup } from "./campaign";
 
 setupLang();
 
@@ -940,15 +942,26 @@ function say(msg: string): void {
   }, 1800);
 }
 
+/** Select all of the output. iOS needs setSelectionRange as well as select(). */
+function selectOutput(): void {
+  cyr.select();
+  cyr.setSelectionRange(0, cyr.value.length);
+}
+
 async function copy(): Promise<void> {
   const text = cyr.value;
   if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
-    cyr.select(); // older browsers / non-secure contexts
-    document.execCommand("copy");
-    cyr.setSelectionRange(0, 0);
+  const ok = await copyText(text, navigator.clipboard, () => {
+    selectOutput();
+    const done = document.execCommand("copy");
+    if (done) cyr.setSelectionRange(0, 0);
+    return done;
+  });
+  if (!ok) {
+    // Leave the text selected, so a long press on it copies it.
+    selectOutput();
+    say(t("copyHold"));
+    return;
   }
   say(t("copied"));
   animate("hop");
@@ -1058,10 +1071,13 @@ document.addEventListener("keydown", (e) => {
 // sits still the moment there is real text, and resumes when the box is empty.
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mongolianPool = (phrases as [string, string][]).map(([l]) => l);
-let pool = shuffled(mongolianPool);
+/** The Mongolian phrases, with holiday greetings first in their season. */
+const mongolianPhrases = (): string[] => withSeason(shuffled(mongolianPool), new Date());
+let pool = mongolianPhrases();
 /** The typewriter shows examples of the typing language that is on. */
 function ghostForScheme(): void {
-  pool = shuffled(ghostPhrases(scheme) ?? mongolianPool);
+  const other = ghostPhrases(scheme);
+  pool = other ? shuffled(other) : mongolianPhrases();
   if (latin.value === "" && !isFocused()) showGhost("", false);
 }
 // While the demo types, hide the real caret so there's only one cursor.
@@ -1294,6 +1310,8 @@ for (const tab of tabs) {
     }
   });
 }
+
+setupCampaignCleanup();
 
 // Footer links on other pages point to /?feedback=1 to open the panel here.
 if (new URLSearchParams(location.search).has("feedback")) {
