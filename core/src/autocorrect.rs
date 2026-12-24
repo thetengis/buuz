@@ -292,6 +292,15 @@ fn extra_edits(
         if is_vowel(c) && (i == 0 || cur[i - 1] != c) && cur.get(i + 1) != Some(&c) {
             fill(out, &cur[..=i], &[c], &cur[i + 1..]);
             f(out);
+            // Two long vowels typed short: the final one follows the first
+            // (`hulele` gives хүлээлээ, `gantsara` gives ганцаараа).
+            if !last && n >= 3 && i + 2 < n {
+                let e = cur[n - 1];
+                if matches!(e, 'а' | 'э' | 'о' | 'ө') && cur[n - 2] != e {
+                    out.push(e);
+                    f(out);
+                }
+            }
         }
     }
     for i in 1..=n {
@@ -305,8 +314,8 @@ fn extra_edits(
 /// `ы` to `ий` when an о/у/ү was changed too, because the ы came from the
 /// wrong vowel (`ugluunii` gives өглөөний; a typed `surguulyn` stays), a first `ы` to `ё` or `е`
 /// (`ystoi` gives ёстой), a first `ю` to `е` (`yusun` gives есөн), a last
-/// `ы` to `я` or `ё` (`goy` gives гоё), and a last `иы` to `ъя` or `ья`
-/// (`uulziy` gives уулзъя).
+/// `ы` to `я` or `ё` (`goy` gives гоё), a last `иы` to `ъя` or `ья`
+/// (`uulziy` gives уулзъя), and a last `ие`, `ия` or `иё` to a sign form.
 fn y_edits(cur: &[char], out: &mut Vec<char>, vowels_changed: bool, f: &mut dyn FnMut(&[char])) {
     let n = cur.len();
     for i in 0..n {
@@ -327,6 +336,14 @@ fn y_edits(cur: &[char], out: &mut Vec<char>, vowels_changed: bool, f: &mut dyn 
             f(out);
         }
         _ => {}
+    }
+    // A typed `iye`, `iya` or `iyo` gives `ие`, `ия` or `иё`: the `и` is the
+    // sign of a hortative ending (`tegiye` gives тэгье, `aviya` gives авъя).
+    if n >= 3 && cur[n - 2] == 'и' && matches!(cur[n - 1], 'е' | 'я' | 'ё') {
+        for sign in ['ь', 'ъ'] {
+            fill(out, &cur[..n - 2], &[sign], &cur[n - 1..]);
+            f(out);
+        }
     }
     if n >= 3 && cur[n - 2] == 'и' && cur[n - 1] == 'ы' {
         for sign in ['ъ', 'ь'] {
