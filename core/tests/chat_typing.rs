@@ -164,3 +164,23 @@ fn a_typed_ya_after_a_consonant_may_need_a_sign() {
     eq("yarya ", "ярья ");
     eq("avya ", "авъя ");
 }
+
+#[test]
+fn past_forms_of_everyday_verbs() {
+    eq("bichle ", "бичлээ ");
+    eq("untla ", "унтлаа ");
+    eq("martla ", "мартлаа ");
+    eq("sonslo ", "сонслоо ");
+    eq("ochlo ", "очлоо ");
+    eq("harla ", "харлаа ");
+    eq("unshla ", "уншлаа ");
+    eq("guile ", "гүйлээ ");
+}
+
+#[test]
+fn with_my_friend_and_my_mother() {
+    eq("naiztaiga ", "найзтайгаа ");
+    eq("ejteige ", "ээжтэйгээ ");
+    eq("avtaiga ", "аавтайгаа ");
+    eq("huhedteige ", "хүүхэдтэйгээ ");
+}

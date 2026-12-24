@@ -153,7 +153,12 @@ impl WordList {
     pub fn with_chat_words(mut self) -> WordList {
         use crate::chat_words::{CHAT_COUNT, CHAT_WORDS};
         let mut added = false;
-        for &w in CHAT_WORDS {
+        let derived = crate::chat_words::derived_words();
+        let all = CHAT_WORDS
+            .iter()
+            .copied()
+            .chain(derived.iter().map(String::as_str));
+        for w in all {
             match self.rank(w) {
                 Some(r) => {
                     let c = &mut self.counts[r as usize];

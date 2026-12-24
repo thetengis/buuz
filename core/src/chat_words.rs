@@ -106,3 +106,99 @@ pub(crate) const CHAT_WORDS: &[&str] = &[
     "сонсоорой",
     "мэдэгдээрэй",
 ];
+
+/// Verb stems that take the past ending -лаа/-лээ/-лоо/-лөө (`бичлээ`,
+/// `унтлаа`). Each stem is a real everyday verb. The endings follow the
+/// vowel harmony of the stem, so the list holds stems, not forms.
+const PAST_STEMS: &[&str] = &[
+    "бич",
+    "унт",
+    "унш",
+    "сур",
+    "март",
+    "хар",
+    "сонс",
+    "оч",
+    "санагд",
+    "бод",
+    "үз",
+    "ид",
+    "ир",
+    "яв",
+    "ав",
+    "өг",
+    "гар",
+    "ор",
+    "гүй",
+    "суу",
+    "уу",
+    "хүр",
+    "хэл",
+    "зогс",
+    "тогло",
+    "сана",
+    "хүс",
+    "мэд",
+    "тус",
+    "заа",
+    "дуус",
+    "эргэ",
+];
+
+/// Nouns that take the reflexive comitative ending -тайгаа/-тэйгээ
+/// (`найзтайгаа`, `ээжтэйгээ`: with my friend, with my mother).
+const COMITATIVE_STEMS: &[&str] = &[
+    "найз",
+    "ээж",
+    "аав",
+    "ах",
+    "эгч",
+    "дүү",
+    "хүүхэд",
+    "багш",
+    "охин",
+    "хүү",
+    "эхнэр",
+    "нөхөр",
+    "танил",
+    "хамт олон",
+    "эмээ",
+];
+
+/// The harmony class of a stem: its last vowel that is not `и`.
+fn harmony(stem: &str) -> char {
+    for c in stem.chars().rev() {
+        match c {
+            'а' | 'у' | 'я' => return 'а',
+            'о' => return 'о',
+            'ө' => return 'ө',
+            'э' | 'ү' | 'е' => return 'э',
+            _ => {}
+        }
+    }
+    'э'
+}
+
+/// Forms made from the stems above. They count like the chat words.
+pub(crate) fn derived_words() -> Vec<String> {
+    let mut out = Vec::new();
+    for stem in PAST_STEMS.iter().filter(|s| !s.ends_with(' ')) {
+        let end = match harmony(stem) {
+            'а' => "лаа",
+            'о' => "лоо",
+            'ө' => "лөө",
+            _ => "лээ",
+        };
+        out.push(format!("{stem}{end}"));
+    }
+    for stem in COMITATIVE_STEMS.iter().filter(|s| !s.contains(' ')) {
+        let end = match harmony(stem) {
+            'а' => "тайгаа",
+            'о' => "тойгоо",
+            'ө' => "тэйгөө",
+            _ => "тэйгээ",
+        };
+        out.push(format!("{stem}{end}"));
+    }
+    out
+}
