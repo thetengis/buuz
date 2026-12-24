@@ -202,3 +202,8 @@ fn my_own_things() {
     eq("holtoi ", "хоолтой ");
     eq("naizaa ", "найзаа ");
 }
+
+#[test]
+fn two_long_vowels_typed_short_in_one_word() {
+    eq("yavulad ", "явуулаад ");
+}

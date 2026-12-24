@@ -292,12 +292,17 @@ fn extra_edits(
         if is_vowel(c) && (i == 0 || cur[i - 1] != c) && cur.get(i + 1) != Some(&c) {
             fill(out, &cur[..=i], &[c], &cur[i + 1..]);
             f(out);
-            // Two long vowels typed short: the final one follows the first
-            // (`hulele` gives хүлээлээ, `gantsara` gives ганцаараа).
-            if !last && n >= 3 && i + 2 < n {
-                let e = cur[n - 1];
-                if matches!(e, 'а' | 'э' | 'о' | 'ө') && cur[n - 2] != e {
+            // Two long vowels typed short (`yavulad` gives явуулаад,
+            // `hulele` gives хүлээлээ): double a second vowel too.
+            for j in i + 2..n {
+                let e = cur[j];
+                if is_vowel(e) && cur[j - 1] != e && cur.get(j + 1) != Some(&e) {
+                    out.clear();
+                    out.extend_from_slice(&cur[..=i]);
+                    out.push(c);
+                    out.extend_from_slice(&cur[i + 1..=j]);
                     out.push(e);
+                    out.extend_from_slice(&cur[j + 1..]);
                     f(out);
                 }
             }
