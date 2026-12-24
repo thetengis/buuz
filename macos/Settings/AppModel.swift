@@ -22,10 +22,6 @@ enum RecorderState: Equatable {
     case saved(Hotkey)
 }
 
-enum UpdateState: Equatable {
-    case idle, checking, upToDate, newer(String), failed
-}
-
 final class AppModel: ObservableObject {
     let strings: Strings
     private let prefs = Prefs(DefaultsStore())
@@ -605,20 +601,16 @@ final class AppModel: ObservableObject {
     }
 
     /// Asks GitHub for the newest release, only when the user clicks. It sends
-    /// nothing about typing.
+    /// nothing about typing. No public release yet (HTTP 404) counts as up to date.
     func checkUpdates() {
         update = .checking
         guard let url = URL(string: "https://api.github.com/repos/thetengis/buuz/releases/latest") else { return }
         var req = URLRequest(url: url, timeoutInterval: 10)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        URLSession.shared.dataTask(with: req) { [weak self] data, _, _ in
-            let tag = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
-                .flatMap { $0["tag_name"] as? String }
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                guard let tag = tag else { self.update = .failed; return }
-                self.update = VersionCompare.isNewer(tag, than: AppModel.version) ? .newer(tag) : .upToDate
-            }
+        URLSession.shared.dataTask(with: req) { [weak self] data, response, _ in
+            let status = (response as? HTTPURLResponse)?.statusCode
+            let result = UpdateCheck.result(status: status, body: data, current: AppModel.version)
+            DispatchQueue.main.async { self?.update = result }
         }.resume()
     }
 

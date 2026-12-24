@@ -70,3 +70,9 @@ general_rerun	Танилцуулгыг дахин үзэх
 about_credit	Buuz 2.0 бол Нямцэрэнгийн Одбаярын Buuz-ын үргэлжлэл.
 about_license	Нээлттэй эх: MIT эсвэл Apache-2.0.
 about_feedback	Санал хүсэлт илгээх
+update_check	Шинэ хувилбар шалгах
+update_hint	Зөвхөн таныг дарахад асууна. Бичсэн зүйлийг тань илгээхгүй.
+update_current	✅ Хамгийн сүүлийн хувилбар байна
+update_available	🎁 Шинэ хувилбар {version} гарсан
+update_download	Татах
+update_error	Шалгаж чадсангүй. Дараа дахин оролдоорой.

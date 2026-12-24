@@ -173,3 +173,44 @@ fn version_is_the_crate_version() {
     let v = unsafe { CStr::from_ptr(buuz_version()) };
     assert_eq!(v.to_str().unwrap(), env!("CARGO_PKG_VERSION"));
 }
+
+#[test]
+fn update_check_reports_a_newer_release() {
+    let json = br#"{"tag_name":"v2.1.0","draft":false,"prerelease":false}"#;
+    let mut out = [0u8; 16];
+    let n = unsafe {
+        buuz_update_newer_tag(
+            json.as_ptr(),
+            json.len(),
+            b"2.0.0".as_ptr(),
+            5,
+            out.as_mut_ptr(),
+            out.len(),
+        )
+    };
+    assert_eq!(&out[..n], b"v2.1.0");
+    assert_eq!(out[n], 0);
+    // Same version, and a buffer that is too small, both give 0.
+    let same = unsafe {
+        buuz_update_newer_tag(
+            json.as_ptr(),
+            json.len(),
+            b"2.1.0".as_ptr(),
+            5,
+            out.as_mut_ptr(),
+            out.len(),
+        )
+    };
+    assert_eq!(same, 0);
+    let small = unsafe {
+        buuz_update_newer_tag(
+            json.as_ptr(),
+            json.len(),
+            b"2.0.0".as_ptr(),
+            5,
+            out.as_mut_ptr(),
+            6,
+        )
+    };
+    assert_eq!(small, 0);
+}

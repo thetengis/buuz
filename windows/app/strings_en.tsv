@@ -69,3 +69,9 @@ general_rerun	Show the tutorial again
 about_credit	Buuz 2.0 continues Buuz by Нямцэрэнгийн Одбаяр.
 about_license	Open source: MIT or Apache-2.0.
 about_feedback	Send feedback
+update_check	Check for updates
+update_hint	Buuz asks only when you click. It never sends what you type.
+update_current	✅ You have the latest version
+update_available	🎁 New version {version} is out
+update_download	Download
+update_error	Could not check. Try again later.

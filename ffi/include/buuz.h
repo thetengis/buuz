@@ -76,6 +76,16 @@ void buuz_cancel(BuuzComposer *c);
 
 const char *buuz_version(void);
 
+/* Update check helper for the settings apps. The input method never calls it.
+ * json: the reply of the GitHub "latest release" API. current: the installed
+ * version, for example "2.0.0". If the release is newer, copies its tag (for
+ * example "v2.1.0") and a NUL byte to out and returns the tag length.
+ * Returns 0 if there is no newer release, for a draft or pre-release, for a
+ * bad argument, or if cap is too small. Does no input or output. */
+size_t buuz_update_newer_tag(const uint8_t *json, size_t json_len,
+                             const uint8_t *current, size_t current_len,
+                             uint8_t *out, size_t cap);
+
 #ifdef __cplusplus
 }
 #endif
