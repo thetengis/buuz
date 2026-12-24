@@ -581,10 +581,14 @@ void draw_primary(const DRAWITEMSTRUCT* d) {
         DeleteObject(b);
         b = CreateSolidBrush(RGB(0xB8, 0xC4, 0xDC));
     }
-    FillRect(d->hDC, &r, b);
-    RECT bottom = r;
-    bottom.top = r.bottom - 4;
-    FillRect(d->hDC, &bottom, disabled ? b : edge);
+    FillRect(d->hDC, &r, g.bg);  // square corners show the window colour
+    HGDIOBJ old_pen = SelectObject(d->hDC, GetStockObject(NULL_PEN));
+    HGDIOBJ old_brush = SelectObject(d->hDC, disabled ? b : edge);
+    RoundRect(d->hDC, r.left, r.top, r.right + 1, r.bottom + 1, 28, 28);  // the 4 px bottom edge
+    SelectObject(d->hDC, b);
+    RoundRect(d->hDC, r.left, r.top, r.right + 1, r.bottom - 3, 28, 28);
+    SelectObject(d->hDC, old_pen);
+    SelectObject(d->hDC, old_brush);
     wchar_t text[128] = {};
     GetWindowTextW(d->hwndItem, text, 128);
     SetBkMode(d->hDC, TRANSPARENT);
@@ -652,6 +656,25 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 for (const RECT& c : g_cards) RoundRect(dc, c.left, c.top, c.right + 1, c.bottom + 1, 16, 16);
                 SelectObject(dc, old_pen);
                 SelectObject(dc, old_brush);
+            }
+            if (g.onboarding && g.state.step >= kPrivacy && g.state.step <= kTip) {
+                // Progress dots: one per step from Privacy to Tip, the current one as a pill.
+                const int count = kTip - kPrivacy + 1, gap = 8, dot = 8, wide = 24, y = 470;
+                const int total = (count - 1) * (dot + gap) + wide;
+                int x = (kWidth - 16 - total) / 2;
+                HGDIOBJ pen = SelectObject(dc, GetStockObject(NULL_PEN));
+                HBRUSH on = CreateSolidBrush(RGB(0xFF, 0x7A, 0x2F));
+                HBRUSH off = CreateSolidBrush(g.state.dark ? RGB(0x4A, 0x4A, 0x55) : RGB(0xE6, 0xDB, 0xC8));
+                for (int i = 0; i < count; ++i) {
+                    const bool now = i == g.state.step - kPrivacy;
+                    const int w = now ? wide : dot;
+                    SelectObject(dc, now ? on : off);
+                    RoundRect(dc, x, y, x + w + 1, y + dot + 1, dot, dot);
+                    x += w + gap;
+                }
+                SelectObject(dc, pen);
+                DeleteObject(on);
+                DeleteObject(off);
             }
             return 1;
         }
