@@ -65,6 +65,21 @@ struct App {
 
 App g;
 
+// Cream cards drawn behind the controls (see WM_ERASEBKGND).
+std::vector<RECT> g_cards;
+constexpr COLORREF kCardLight = RGB(0xFB, 0xF3, 0xE4);
+constexpr COLORREF kCardDark = RGB(0x2A, 0x2A, 0x33);
+HBRUSH g_card_brush = nullptr;
+
+COLORREF card_color() { return g.state.dark ? kCardDark : kCardLight; }
+
+void card(int x, int y, int w, int h) { g_cards.push_back(RECT{x, y, x + w, y + h}); }
+
+void refresh_card_brush() {
+    if (g_card_brush) DeleteObject(g_card_brush);
+    g_card_brush = CreateSolidBrush(card_color());
+}
+
 // --- files ---------------------------------------------------------------
 
 std::wstring data_dir() {
@@ -245,6 +260,7 @@ void clear_controls() {
     KillTimer(g.hwnd, kTimerAdded);
     for (HWND c : g.controls) DestroyWindow(c);
     g.controls.clear();
+    g_cards.clear();
     g.add_status = g.shortcut_status = g.try_edit = nullptr;
     for (HWND& t : g.tasks) t = nullptr;
 }
@@ -307,6 +323,7 @@ void page_welcome() {
 
 void page_privacy() {
     buddy(40, 14, 48);
+    card(40, 140, 680, 250);
     label(T("privacy_title"), 40, 70, 680, 50, g.font_big);
     const char* ids[4] = {"privacy_offline", "privacy_nokeys", "privacy_noaccount", "privacy_password"};
     const wchar_t* icons[4] = {L"📴", L"🙈", L"👤", L"🔐"};
@@ -329,6 +346,7 @@ void page_add() {
 
 void page_shortcut() {
     buddy(40, 14, 48);
+    card(40, 140, 680, 160);
     label(T("shortcut_title"), 40, 70, 680, 50, g.font_big);
     label(L"⭐  ⊞  " + T("shortcut_win_space"), 60, 150, 640, 36, g.font_big);
     label(L"⌨️  " + T("shortcut_alt_shift"), 60, 200, 640, 36, g.font_big);
@@ -359,6 +377,8 @@ void page_try() {
 
 void page_tip() {
     buddy(40, 14, 48);
+    card(40, 142, 680, 92);
+    card(40, 252, 680, 92);
     label(T("tip_title"), 40, 70, 680, 50, g.font_big);
     label(L"🪄  " + T("tip_harmony_title"), 40, 150, 680, 36, g.font_big);
     label(T("tip_harmony_line"), 80, 190, 640, 30);
@@ -389,6 +409,10 @@ void page_settings() {
     switch (g.page) {
         case kHome: {
             bool ok = buuz_added();
+            card(x - 12, 62, w + 24, 52);
+            card(x - 12, 120, w + 24, 86);
+            card(x - 12, 212, w + 24, 76);
+            card(x - 12, 294, w + 24, 112);
             label((ok ? L"✅  " + T("home_ok") : L"⚠️  " + T("home_fix")), x, 70, ok ? w : 300, 36, g.font_big);
             if (!ok) button(T("btn_add"), kIdSecondary, x + 310, 68, 170, 36);
             // Try-it box. Leave g.try_edit empty: the checklist belongs to onboarding only.
@@ -431,6 +455,7 @@ void page_settings() {
             label(L"⌨️  " + T("shortcut_alt_shift"), x, 130, w, 36, g.font_big);
             break;
         case kPrivacyPage: {
+            card(x - 12, 72, w + 24, 212);
             const char* ids[4] = {"privacy_offline", "privacy_nokeys", "privacy_noaccount", "privacy_password"};
             const wchar_t* ic[4] = {L"📴", L"🙈", L"👤", L"🔐"};
             for (int i = 0; i < 4; ++i) label(std::wstring(ic[i]) + L"   " + T(ids[i]), x, 80 + i * 50, w, 36, g.font_big);
@@ -529,6 +554,7 @@ void on_command(int id, int code) {
         save_state();
         DeleteObject(g.bg);
         g.bg = CreateSolidBrush(g.state.dark ? RGB(0x1E, 0x1E, 0x24) : RGB(0xFF, 0xFF, 0xFF));
+        refresh_card_brush();
         return build();
     }
     if (id == kIdRerun) {
@@ -601,14 +627,32 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_CTLCOLORSTATIC:
         case WM_CTLCOLORBTN: {
             HDC dc = reinterpret_cast<HDC>(wp);
-            SetBkColor(dc, g.state.dark ? RGB(0x1E, 0x1E, 0x24) : RGB(0xFF, 0xFF, 0xFF));
             SetTextColor(dc, g.state.dark ? RGB(0xEE, 0xEE, 0xF2) : RGB(0x22, 0x22, 0x2A));
+            RECT cr;
+            GetWindowRect(reinterpret_cast<HWND>(lp), &cr);
+            MapWindowPoints(nullptr, hwnd, reinterpret_cast<POINT*>(&cr), 2);
+            const POINT mid{(cr.left + cr.right) / 2, (cr.top + cr.bottom) / 2};
+            for (const RECT& c : g_cards) {
+                if (PtInRect(&c, mid)) {
+                    SetBkColor(dc, card_color());
+                    return reinterpret_cast<LRESULT>(g_card_brush);
+                }
+            }
+            SetBkColor(dc, g.state.dark ? RGB(0x1E, 0x1E, 0x24) : RGB(0xFF, 0xFF, 0xFF));
             return reinterpret_cast<LRESULT>(g.bg);
         }
         case WM_ERASEBKGND: {
             RECT r;
             GetClientRect(hwnd, &r);
-            FillRect(reinterpret_cast<HDC>(wp), &r, g.bg);
+            HDC dc = reinterpret_cast<HDC>(wp);
+            FillRect(dc, &r, g.bg);
+            if (!g_cards.empty()) {
+                HGDIOBJ old_pen = SelectObject(dc, GetStockObject(NULL_PEN));
+                HGDIOBJ old_brush = SelectObject(dc, g_card_brush);
+                for (const RECT& c : g_cards) RoundRect(dc, c.left, c.top, c.right + 1, c.bottom + 1, 16, 16);
+                SelectObject(dc, old_pen);
+                SelectObject(dc, old_brush);
+            }
             return 1;
         }
         case WM_DESTROY:
@@ -643,6 +687,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int show) {
     g.conf = read_file(data_dir() + L"\\settings.conf");
     g.onboarding = !g.state.onboarded;
     g.bg = CreateSolidBrush(g.state.dark ? RGB(0x1E, 0x1E, 0x24) : RGB(0xFF, 0xFF, 0xFF));
+    refresh_card_brush();
     g.font = make_font(11, FW_NORMAL);
     g.font_big = make_font(16, FW_SEMIBOLD);
     g.font_title = make_font(40, FW_NORMAL);
