@@ -11,7 +11,8 @@
 //! Step 1 reads the word as a stem and a suffix, and asks the list for the
 //! stem with each other suffix of the same case. Step 2 runs when the list
 //! knows none of them: it infers a hidden `н` or an inserted `г` from other
-//! listed forms of the stem.
+//! listed forms of the stem. Step 3 runs when neither finds anything: a
+//! class rule picks the stem type from the end of the stem.
 
 use std::collections::HashSet;
 
@@ -280,7 +281,47 @@ pub(crate) fn choose(
             }
         }
     }
+    if found {
+        return Some(output(comp, best));
+    }
+
+    // Step 3 (issue #140): class rules for a stem with no listed evidence.
+    for (family, variants) in FAMILIES {
+        for typed in variants {
+            let Some(stem) = parse(word, typed) else {
+                continue;
+            };
+            let Some(want) = class_kind(stem) else {
+                continue;
+            };
+            if want == typed.kind {
+                continue;
+            }
+            let Some(target) = target(stem, family, typed, want) else {
+                continue;
+            };
+            join(cand, stem, target);
+            if !found {
+                found = true;
+                best.clear();
+                best.extend_from_slice(cand);
+            } else if best.as_slice() != cand.as_slice() {
+                return None;
+            }
+        }
+    }
     found.then(|| output(comp, best))
+}
+
+/// The stem type that a class of stems always takes, or `None`. Nouns in
+/// -лгаа, -лгээ, -лгоо and -лгөө take the hidden `н` (22 of 22 in the word
+/// list: судалгааны, үйлчилгээний). Only classes that are 95% predictable
+/// and that a native speaker accepts go here (issue #140).
+fn class_kind(stem: &[char]) -> Option<Kind> {
+    match stem {
+        [.., 'л', 'г', a, b] if a == b && matches!(a, 'а' | 'э' | 'о' | 'ө') => Some(Kind::N),
+        _ => None,
+    }
 }
 
 /// The stem of `word` when it ends with `typed`. A one-letter variant is
@@ -338,6 +379,11 @@ fn inferred(
     if want == typed.kind {
         return None;
     }
+    target(stem, family, typed, want)
+}
+
+/// The suffix of `family` and type `want` that replaces `typed` after `stem`.
+fn target(stem: &[char], family: Family, typed: &Variant, want: Kind) -> Option<&'static str> {
     // The target keeps the typed vowels. A typed `гийн` has none, so the
     // last vowel of the stem (not и) decides: back gives `ны`, front `ний`.
     let back = |c: char| matches!(c, 'а' | 'о' | 'у' | 'ы' | 'я' | 'ё' | 'ю');
