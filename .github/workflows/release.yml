@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 30
     permissions:
       contents: write   # only the draft release step uses it
