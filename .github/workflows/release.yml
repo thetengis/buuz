@@ -55,9 +55,10 @@ jobs:
         run: |
           pkg=$(ls macos/build/Buuz-*-macos.pkg)
           pkgutil --check-signature "$pkg" || true
-          pkgutil --expand "$pkg" /tmp/buuz-expanded
-          pkgutil --payload-files /tmp/buuz-expanded/ime.pkg | grep -q "Input Methods/Buuz.app/Contents/MacOS/Buuz"
-          pkgutil --payload-files /tmp/buuz-expanded/app.pkg | grep -q "Applications/Buuz.app/Contents/MacOS/BuuzSettings"
+          rm -rf /tmp/buuz-expanded
+          pkgutil --expand-full "$pkg" /tmp/buuz-expanded
+          test -x "/tmp/buuz-expanded/ime.pkg/Payload/Library/Input Methods/Buuz.app/Contents/MacOS/Buuz"
+          test -x /tmp/buuz-expanded/app.pkg/Payload/Applications/Buuz.app/Contents/MacOS/BuuzSettings
       # Install the package for real, check it, uninstall it, check again.
       - name: Install and uninstall the package
         run: |
