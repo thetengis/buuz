@@ -136,13 +136,12 @@ const PAST_STEMS: &[&str] = &[
     "хэл",
     "зогс",
     "тогло",
-    "сана",
     "хүс",
     "мэд",
     "тус",
-    "заа",
     "дуус",
-    "эргэ",
+    "авчир",
+    "бол",
 ];
 
 /// Nouns that take the reflexive comitative ending -тайгаа/-тэйгээ
@@ -179,17 +178,58 @@ fn harmony(stem: &str) -> char {
     'э'
 }
 
+/// Verb stems for the endings -аад (`унтаад`) and -аарай (`унтаарай`) that
+/// have a linking vowel and no past form made by rule.
+const CONVERB_STEMS: &[&str] = &["ойлг", "явуул"];
+
+/// Nouns that take the reflexive -аа (`хоолоо`: my meal) and -той (`хоолтой`).
+const NOUN_STEMS: &[&str] = &["хоол", "ном", "цүнх", "машин", "найз", "ээж", "ах"];
+
+/// The vowel pair of a harmony class: long (`аа`) and the case for `тай`.
+fn long(h: char) -> &'static str {
+    match h {
+        'а' => "аа",
+        'о' => "оо",
+        'ө' => "өө",
+        _ => "ээ",
+    }
+}
+
 /// Forms made from the stems above. They count like the chat words.
 pub(crate) fn derived_words() -> Vec<String> {
     let mut out = Vec::new();
-    for stem in PAST_STEMS.iter().filter(|s| !s.ends_with(' ')) {
-        let end = match harmony(stem) {
+    let consonant_final = |s: &&&str| !s.ends_with(['а', 'э', 'и', 'о', 'у', 'ү', 'ө', 'й', 'ь']);
+    for stem in PAST_STEMS {
+        let h = harmony(stem);
+        let end = match h {
             'а' => "лаа",
             'о' => "лоо",
             'ө' => "лөө",
             _ => "лээ",
         };
         out.push(format!("{stem}{end}"));
+        out.push(format!("{stem}чих{end}"));
+        if consonant_final(&stem) {
+            out.push(format!("{stem}{}д", long(h)));
+            let imperative = match h {
+                'а' => "аарай",
+                'о' => "оорой",
+                'ө' => "өөрэй",
+                _ => "ээрэй",
+            };
+            out.push(format!("{stem}{imperative}"));
+        }
+    }
+    for stem in CONVERB_STEMS {
+        let h = harmony(stem);
+        out.push(format!("{stem}{}д", long(h)));
+        let imperative = match h {
+            'а' => "аарай",
+            'о' => "оорой",
+            'ө' => "өөрэй",
+            _ => "ээрэй",
+        };
+        out.push(format!("{stem}{imperative}"));
     }
     for stem in COMITATIVE_STEMS.iter().filter(|s| !s.contains(' ')) {
         let end = match harmony(stem) {
@@ -199,6 +239,19 @@ pub(crate) fn derived_words() -> Vec<String> {
             _ => "тэйгээ",
         };
         out.push(format!("{stem}{end}"));
+    }
+    for stem in NOUN_STEMS {
+        let h = harmony(stem);
+        out.push(format!("{stem}{}", long(h)));
+        out.push(format!(
+            "{stem}{}",
+            match h {
+                'а' => "тай",
+                'о' => "той",
+                'ө' => "төй",
+                _ => "тэй",
+            }
+        ));
     }
     out
 }

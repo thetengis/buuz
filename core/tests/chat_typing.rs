@@ -184,3 +184,21 @@ fn with_my_friend_and_my_mother() {
     eq("avtaiga ", "аавтайгаа ");
     eq("huhedteige ", "хүүхэдтэйгээ ");
 }
+
+#[test]
+fn more_forms_of_everyday_verbs() {
+    eq("garchihla ", "гарчихлаа ");
+    eq("idchihle ", "идчихлээ ");
+    eq("irerei ", "ирээрэй ");
+    eq("boloroi ", "болоорой ");
+    eq("avchirad ", "авчираад ");
+    eq("oilgod ", "ойлгоод ");
+    eq("yavuulad ", "явуулаад ");
+}
+
+#[test]
+fn my_own_things() {
+    eq("holoo ", "хоолоо ");
+    eq("holtoi ", "хоолтой ");
+    eq("naizaa ", "найзаа ");
+}
