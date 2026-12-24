@@ -190,7 +190,9 @@ gender for the letters after them):
 
 `ii` becomes **ы** only when all of these hold; otherwise it is ий:
 
-1. the word already has a vowel (`bii` → бий, `iim` → ийм, `chiig` → чийг);
+1. the word already has a back vowel а, о, у, я, ё, ю or ы (`bii` → бий,
+   `iim` → ийм, `chiig` → чийг). A stem with only и is front:
+   `shiniin` → шинийн, `hiliin` → хилийн;
 2. the word is masculine at that point (`geriin` → гэрийн);
 3. the letter before is a consonant other than ж ч ш щ ь ъ г к й
    (`bagshiig` → багшийг, `tuujiig` → туужийг, `achiin` → ачийн,
