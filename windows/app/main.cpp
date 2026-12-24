@@ -248,6 +248,7 @@ void buddy(int x, int y, int size) {
 }
 
 HWND button(const std::wstring& text, int id, int x, int y, int w, int h, DWORD style = BS_PUSHBUTTON) {
+    if (style == BS_PUSHBUTTON) style = BS_OWNERDRAW;  // plain buttons get the rounded look
     HWND c = CreateWindowExW(0, L"BUTTON", text.c_str(), WS_CHILD | WS_VISIBLE | WS_TABSTOP | style, x, y, w, h, g.hwnd,
                              reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), nullptr, nullptr);
     SendMessageW(c, WM_SETFONT, reinterpret_cast<WPARAM>(g.font), TRUE);
@@ -372,7 +373,7 @@ void page_try() {
     (void)ids;
     update_try_tasks();
     common_nav(true, T("btn_next"));
-    button(T("btn_skip"), kIdSecondary, kWidth - 40 - 170 - 16 - 110, 458, 100, 32);
+    button(T("btn_skip"), kIdSecondary, kWidth - 40 - 170 - 16 - 94, 458, 80, 32);
 }
 
 void page_tip() {
@@ -606,6 +607,45 @@ void draw_primary(const DRAWITEMSTRUCT* d) {
     DeleteObject(edge);
 }
 
+// Rounded outline button for every owner-drawn button except the primary one.
+void draw_secondary(const DRAWITEMSTRUCT* d) {
+    RECT r = d->rcItem;
+    const bool disabled = (d->itemState & ODS_DISABLED) != 0;
+    const bool pressed = (d->itemState & ODS_SELECTED) != 0;
+    // Corners show the card or window colour behind the button.
+    RECT at;
+    GetWindowRect(d->hwndItem, &at);
+    MapWindowPoints(nullptr, g.hwnd, reinterpret_cast<POINT*>(&at), 2);
+    const POINT mid{(at.left + at.right) / 2, (at.top + at.bottom) / 2};
+    bool in_card = false;
+    for (const RECT& c : g_cards) in_card = in_card || PtInRect(&c, mid);
+    HBRUSH back = in_card ? g_card_brush : g.bg;
+    FillRect(d->hDC, &r, back);
+    const COLORREF fill = g.state.dark ? (pressed ? RGB(0x44, 0x44, 0x50) : RGB(0x34, 0x34, 0x3E))
+                                       : (pressed ? RGB(0xF3, 0xEA, 0xD8) : RGB(0xFF, 0xFF, 0xFF));
+    HBRUSH fill_brush = CreateSolidBrush(fill);
+    HPEN pen = CreatePen(PS_SOLID, 1, g.state.dark ? RGB(0x5A, 0x5A, 0x66) : RGB(0xD9, 0xD0, 0xBE));
+    HGDIOBJ old_pen = SelectObject(d->hDC, pen);
+    HGDIOBJ old_brush = SelectObject(d->hDC, fill_brush);
+    RoundRect(d->hDC, r.left, r.top, r.right, r.bottom, 20, 20);
+    SelectObject(d->hDC, old_pen);
+    SelectObject(d->hDC, old_brush);
+    DeleteObject(pen);
+    DeleteObject(fill_brush);
+    wchar_t text[128] = {};
+    GetWindowTextW(d->hwndItem, text, 128);
+    SetBkMode(d->hDC, TRANSPARENT);
+    SetTextColor(d->hDC, disabled ? RGB(0x9A, 0x9A, 0xA4) : (g.state.dark ? RGB(0xEE, 0xEE, 0xF2) : RGB(0x22, 0x22, 0x2A)));
+    HGDIOBJ old_font = SelectObject(d->hDC, g.font);
+    DrawTextW(d->hDC, text, -1, &r, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+    SelectObject(d->hDC, old_font);
+    if (d->itemState & ODS_FOCUS) {
+        RECT f = d->rcItem;
+        InflateRect(&f, -4, -4);
+        DrawFocusRect(d->hDC, &f);
+    }
+}
+
 LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
         case WM_COMMAND: on_command(LOWORD(wp), HIWORD(wp)); return 0;
@@ -625,6 +665,10 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         case WM_DRAWITEM:
             if (wp == kIdPrimary) {
                 draw_primary(reinterpret_cast<const DRAWITEMSTRUCT*>(lp));
+                return TRUE;
+            }
+            if (reinterpret_cast<const DRAWITEMSTRUCT*>(lp)->CtlType == ODT_BUTTON) {
+                draw_secondary(reinterpret_cast<const DRAWITEMSTRUCT*>(lp));
                 return TRUE;
             }
             break;
