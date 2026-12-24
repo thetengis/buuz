@@ -659,17 +659,17 @@ LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             if (g.onboarding && g.state.step >= kPrivacy && g.state.step <= kTip) {
                 // Progress dots: one per step from Privacy to Tip, the current one as a pill.
-                const int count = kTip - kPrivacy + 1, gap = 8, small = 8, wide = 24, y = 470;
-                const int total = (count - 1) * (small + gap) + wide;
+                const int count = kTip - kPrivacy + 1, gap = 8, dot = 8, wide = 24, y = 470;
+                const int total = (count - 1) * (dot + gap) + wide;
                 int x = (kWidth - 16 - total) / 2;
                 HGDIOBJ pen = SelectObject(dc, GetStockObject(NULL_PEN));
                 HBRUSH on = CreateSolidBrush(RGB(0xFF, 0x7A, 0x2F));
                 HBRUSH off = CreateSolidBrush(g.state.dark ? RGB(0x4A, 0x4A, 0x55) : RGB(0xE6, 0xDB, 0xC8));
                 for (int i = 0; i < count; ++i) {
                     const bool now = i == g.state.step - kPrivacy;
-                    const int w = now ? wide : small;
+                    const int w = now ? wide : dot;
                     SelectObject(dc, now ? on : off);
-                    RoundRect(dc, x, y, x + w + 1, y + small + 1, small, small);
+                    RoundRect(dc, x, y, x + w + 1, y + dot + 1, dot, dot);
                     x += w + gap;
                 }
                 SelectObject(dc, pen);
