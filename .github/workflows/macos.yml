@@ -1,13 +1,11 @@
 name: macos
 
-# The macOS input method. One macOS runner, and only when macos/, the FFI,
-# the core sources or the word list change.
+# The macOS input method. One macOS runner on PRs when macos/ or ffi/ changes,
+# or when started by hand. Pure core/ changes are tested by core.yml and ffi.yml
+# on Linux, and release.yml builds macOS fresh.
 on:
-  push:
-    branches: [main]
-    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos.yml"]
   pull_request:
-    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos.yml"]
+    paths: ["macos/**", "ffi/**", ".github/workflows/macos.yml"]
   workflow_dispatch:
 
 # Read-only token. Actions are pinned to full commit SHAs (Dependabot bumps them).
