@@ -1,13 +1,8 @@
 name: macos-shots
 
-# Screenshots of every welcome step on macOS, in both languages. Apart from
-# the `macos` workflow, so a slow screen capture never holds a merge.
+# Screenshots of every welcome step on macOS, in both languages. Run manually
+# from the Actions tab so slow screen captures never burn runner minutes on PRs.
 on:
-  push:
-    branches: [main]
-    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos-shots.yml"]
-  pull_request:
-    paths: ["macos/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/macos-shots.yml"]
   workflow_dispatch:
 
 # Read-only token. Actions are pinned to full commit SHAs (Dependabot bumps them).
@@ -60,13 +55,6 @@ jobs:
               sleep 1
             done
           done
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        continue-on-error: true
-        with:
-          name: buuz-macos-shots
-          path: macos/shots
-          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:

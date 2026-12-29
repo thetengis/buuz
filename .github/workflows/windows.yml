@@ -1,14 +1,14 @@
 name: windows
 
-# The Windows input method. It runs only when windows/, ffi/ or the core
-# changes. Each CPU type builds and tests on its own free runner: x64 on
-# windows-latest, ARM64 on windows-11-arm (free for public repositories).
+# The Windows input method. PRs touching windows/ or ffi/ run logic tests on
+# Linux plus x64 build and E2E on windows-latest. Pushes to main and manual runs
+# build both x64 and ARM64 installers for release.yml.
 on:
   push:
     branches: [main]
     paths: ["windows/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/windows.yml"]
   pull_request:
-    paths: ["windows/**", "ffi/**", "core/src/**", "core/Cargo.toml", "data/wordlist/mn.txt", ".github/workflows/windows.yml"]
+    paths: ["windows/**", "ffi/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -54,9 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: x64, os: windows-latest, cmake_arch: x64 }
-          - { arch: arm64, os: windows-11-arm, cmake_arch: ARM64 }
+        include: ${{ github.event_name == 'pull_request' && fromJSON('[{"arch":"x64","os":"windows-latest","cmake_arch":"x64"}]') || fromJSON('[{"arch":"x64","os":"windows-latest","cmake_arch":"x64"},{"arch":"arm64","os":"windows-11-arm","cmake_arch":"ARM64"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -121,7 +119,7 @@ jobs:
       # Not blocking until it has passed on CI once.
       - name: Build the x64 DLL (ARM64X)
         id: x64dll
-        if: matrix.arch == 'arm64'
+        if: matrix.arch == 'arm64' && github.event_name != 'pull_request'
         continue-on-error: true
         shell: pwsh
         env:
@@ -152,6 +150,7 @@ jobs:
       # tool only: nothing from it goes into the DLL or the app.
       - name: Build the installer
         id: installer
+        if: github.event_name != 'pull_request'
         continue-on-error: ${{ matrix.arch == 'arm64' }}
         shell: pwsh
         run: |
@@ -201,6 +200,7 @@ jobs:
           "install and uninstall ok"
       # Screenshot of the settings window, to compare with design/desktop-onboarding/.
       - name: Screenshot the settings window
+        if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
         timeout-minutes: 6
         shell: pwsh
@@ -230,19 +230,21 @@ jobs:
             Start-Sleep -Milliseconds 500
           }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+        if: always() && github.event_name == 'workflow_dispatch'
         continue-on-error: true
         with:
           name: buuz-windows-shots-${{ matrix.arch }}
           path: windows/shots
           retention-days: 14
       - name: Collect the test files
+        if: github.event_name != 'pull_request'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force windows/dist/${{ matrix.arch }} | Out-Null
           Copy-Item windows/build/Release/buuz_tsf.dll, windows/build/Release/buuz_settings.exe, windows/build/Release/e2e_typing.exe, windows/build/Release/mn.txt windows/dist/${{ matrix.arch }}/
           Copy-Item windows/installer/output/Buuz-*.exe windows/dist/${{ matrix.arch }}/ -ErrorAction SilentlyContinue
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: github.event_name != 'pull_request'
         with:
           name: buuz-windows-${{ matrix.arch }}
           path: windows/dist
