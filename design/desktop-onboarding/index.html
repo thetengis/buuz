@@ -502,7 +502,11 @@ S.menu = () => {
 const list = ONE ? [ONE] : ALL;
 document.documentElement.lang = L;
 document.getElementById('root').innerHTML = (ONE ? '' : '<div class="gallery">') +
-  list.map(s => `<div class="stage ${OS} ${s}" data-screen="${s}">${S[s]()}</div>`).join('') + (ONE ? '' : '</div>');
+  list.map(s => {
+    const screenRenderer = Object.prototype.hasOwnProperty.call(S, s) && typeof S[s] === 'function' ? S[s] : null;
+    const screenHtml = screenRenderer ? screenRenderer() : '';
+    return `<div class="stage ${OS} ${s}" data-screen="${s}">${screenHtml}</div>`;
+  }).join('') + (ONE ? '' : '</div>');
 </script>
 </body>
 </html>

@@ -32,7 +32,7 @@ function tagline(lang) {
   const html = fs.readFileSync(path.join(root, 'dist', file), 'utf8');
   const m = html.match(/<p class="tag"[^>]*>([\s\S]*?)<\/p>/);
   if (!m) throw new Error(`no tagline in dist/${file}`);
-  return m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  return m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
